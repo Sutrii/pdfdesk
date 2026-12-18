@@ -79,7 +79,7 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
             type="button"
             suppressHydrationWarning
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#114B3F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C382F] transition-colors cursor-pointer"
           >
             <Download className="h-4 w-4" />
             Download Hasil

@@ -44,7 +44,7 @@ export function AccessibilityWidget() {
         <div className="hc-card w-72 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div className="flex items-center gap-2">
-              <Accessibility className="h-4 w-4 text-blue-700" />
+              <Accessibility className="h-4 w-4 text-[#114B3F]" />
               <span className="text-sm font-semibold text-slate-900">
                 Aksesibilitas
               </span>
@@ -80,8 +80,8 @@ export function AccessibilityWidget() {
                     onClick={() => setTextScale(item.id)}
                     className={`rounded-md border px-2 py-1.5 text-center transition-colors cursor-pointer ${
                       textScale === item.id
-                        ? "border-blue-700 bg-blue-50 text-blue-800 font-semibold"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-[#114B3F] bg-[#EFF7F4] text-[#114B3F] font-semibold"
+                        : "border-[#E4E1D8] bg-white text-stone-700 hover:bg-[#F6F4EF]"
                     }`}
                   >
                     <div className="text-sm leading-tight">{item.label}</div>
@@ -132,7 +132,7 @@ export function AccessibilityWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-label="Pengaturan Aksesibilitas"
         title="Pengaturan Aksesibilitas (Ukuran Teks & Kontras)"
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-blue-800 bg-blue-700 text-white shadow-md hover:bg-blue-800 transition-colors cursor-pointer"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-[#0C382F] bg-[#114B3F] text-white shadow-md hover:bg-[#0C382F] transition-colors cursor-pointer"
       >
         <Accessibility className="h-5 w-5" />
       </button>

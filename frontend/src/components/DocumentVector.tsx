@@ -14,13 +14,13 @@ export function DocumentVector({ active = false }: { active?: boolean }) {
         }`}
         aria-hidden="true"
       >
-        {/* Subtle background grid dots */}
-        <circle cx="16" cy="20" r="1.4" fill="#CBD5E1" />
-        <circle cx="28" cy="20" r="1.4" fill="#CBD5E1" />
-        <circle cx="104" cy="68" r="1.4" fill="#CBD5E1" />
-        <circle cx="116" cy="68" r="1.4" fill="#CBD5E1" />
+        {/* Subtle warm stone grid dots */}
+        <circle cx="16" cy="20" r="1.4" fill="#D6D3CD" />
+        <circle cx="28" cy="20" r="1.4" fill="#D6D3CD" />
+        <circle cx="104" cy="68" r="1.4" fill="#D6D3CD" />
+        <circle cx="116" cy="68" r="1.4" fill="#D6D3CD" />
 
-        {/* Back sheet in soft sky blue */}
+        {/* Back sheet in soft sage */}
         <g className="animate-float-delayed">
           <rect
             x="28"
@@ -28,8 +28,8 @@ export function DocumentVector({ active = false }: { active?: boolean }) {
             width="48"
             height="60"
             rx="5"
-            fill="#EFF6FF"
-            stroke="#93C5FD"
+            fill="#EFF7F4"
+            stroke="#86C5B0"
             strokeWidth="1.3"
             transform="rotate(-6 28 14)"
           />
@@ -44,27 +44,27 @@ export function DocumentVector({ active = false }: { active?: boolean }) {
             height="64"
             rx="6"
             fill="#FFFFFF"
-            stroke="#1E40AF"
+            stroke="#114B3F"
             strokeWidth="1.5"
           />
           <path
             d="M80 10V21C80 22.1046 80.8954 23 82 23H94"
-            stroke="#1E40AF"
+            stroke="#114B3F"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <rect x="53" y="23" width="18" height="3" rx="1.5" fill="#1D4ED8" />
-          <rect x="53" y="32" width="32" height="2.5" rx="1.25" fill="#CBD5E1" />
-          <rect x="53" y="39" width="28" height="2.5" rx="1.25" fill="#CBD5E1" />
-          <rect x="53" y="46" width="22" height="2.5" rx="1.25" fill="#E2E8F0" />
+          <rect x="53" y="23" width="18" height="3" rx="1.5" fill="#114B3F" />
+          <rect x="53" y="32" width="32" height="2.5" rx="1.25" fill="#D6D3CD" />
+          <rect x="53" y="39" width="28" height="2.5" rx="1.25" fill="#D6D3CD" />
+          <rect x="53" y="46" width="22" height="2.5" rx="1.25" fill="#E7E5E0" />
 
-          <rect x="53" y="56" width="21" height="9.5" rx="2.5" fill="#EFF6FF" stroke="#BFDBFE" />
+          <rect x="53" y="56" width="21" height="9.5" rx="2.5" fill="#EFF7F4" stroke="#B7DFD1" />
           <text
             x="63.5"
             y="62.7"
             textAnchor="middle"
-            fill="#1D4ED8"
+            fill="#114B3F"
             fontSize="5.5"
             fontWeight="700"
             fontFamily="monospace"
@@ -73,13 +73,13 @@ export function DocumentVector({ active = false }: { active?: boolean }) {
           </text>
         </g>
 
-        {/* Verified emerald badge */}
+        {/* Verified warm amber seal */}
         <g className="animate-float-delayed">
           <circle
             cx="94"
             cy="60"
             r="13"
-            fill="#059669"
+            fill="#D97706"
             stroke="#FFFFFF"
             strokeWidth="2.5"
           />
