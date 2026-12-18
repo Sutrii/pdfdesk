@@ -285,7 +285,7 @@ export default function HomePage() {
                 PDFDesk
               </h1>
               <p className="text-xs text-stone-600 hc-muted">
-                Olah Dokumen PDF Secara Aman &amp; Privat
+                Pengolahan Dokumen PDF yang Aman &amp; Privat
               </p>
             </div>
           </div>
@@ -344,9 +344,9 @@ export default function HomePage() {
           </div>
 
           <p className="text-sm text-stone-700 hc-muted">
-            {activeTab === "merge" && "Gabungkan beberapa dokumen PDF menjadi satu file terurut."}
-            {activeTab === "split" && "Ambil halaman tertentu atau pecah menjadi dokumen terpisah."}
-            {activeTab === "compress" && "Perkecil ukuran PDF agar mudah dikirim dan diarsipkan."}
+            {activeTab === "merge" && "Gabungkan beberapa dokumen PDF menjadi satu berkas yang terurut."}
+            {activeTab === "split" && "Ekstrak halaman tertentu atau pisahkan menjadi beberapa dokumen terpisah."}
+            {activeTab === "compress" && "Perkecil ukuran dokumen PDF agar lebih ringkas untuk dikirim dan diarsipkan."}
           </p>
         </div>
 
@@ -389,11 +389,11 @@ export default function HomePage() {
                 <DocumentVector active={isDragging} />
                 <p className="mt-3 text-base font-semibold text-stone-900">
                   {activeTab === "merge"
-                    ? "Pilih atau seret beberapa file PDF ke sini"
-                    : "Pilih atau seret satu file PDF ke sini"}
+                    ? "Pilih atau seret beberapa dokumen PDF ke area ini"
+                    : "Pilih atau seret satu dokumen PDF ke area ini"}
                 </p>
                 <p className="mt-1 text-sm text-stone-600 hc-muted">
-                  Format .pdf · Aman tanpa penyimpanan permanen
+                  Format .pdf · Diproses secara aman tanpa penyimpanan permanen
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-[#B7DFD1] bg-[#EFF7F4] px-4 py-2 text-sm font-semibold text-[#114B3F] group-hover:bg-[#114B3F] group-hover:border-[#114B3F] group-hover:text-white transition-colors">
                   <Plus className="h-4 w-4" />
@@ -502,7 +502,7 @@ export default function HomePage() {
             {activeTab === "split" && (
               <div className="hc-card rounded-xl border border-[#E4E1D8] bg-white p-4 space-y-3">
                 <span className="block text-sm font-semibold text-stone-900">
-                  Metode Pemecahan Halaman
+                  Metode Pemisahan Halaman
                 </span>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
@@ -515,7 +515,7 @@ export default function HomePage() {
                         : "border-[#E4E1D8] text-stone-700 hover:bg-[#F6F4EF]"
                     }`}
                   >
-                    Rentang Halaman
+                    Berdasarkan Rentang Halaman
                   </button>
                   <button
                     type="button"
@@ -527,7 +527,7 @@ export default function HomePage() {
                         : "border-[#E4E1D8] text-stone-700 hover:bg-[#F6F4EF]"
                     }`}
                   >
-                    Pisah Tiap Halaman (ZIP)
+                    Pisah Setiap Halaman (ZIP)
                   </button>
                 </div>
 
@@ -560,17 +560,17 @@ export default function HomePage() {
                       {
                         id: "lossless",
                         title: "Lossless",
-                        desc: "Kualitas 100% utuh (Lokal).",
+                        desc: "Kualitas tetap utuh 100% (Pemrosesan Lokal).",
                       },
                       {
                         id: "balanced",
                         title: "Balanced",
-                        desc: "150 DPI, pas untuk scan (Server).",
+                        desc: "150 DPI, ideal untuk dokumen pindai (Server).",
                       },
                       {
                         id: "aggressive",
                         title: "Aggressive",
-                        desc: "72 DPI, ukuran terkecil (Server).",
+                        desc: "72 DPI, ukuran berkas paling ringkas (Server).",
                       },
                     ] as const
                   ).map((preset) => (
@@ -614,7 +614,7 @@ export default function HomePage() {
               <div className="space-y-4">
                 <div>
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-[#114B3F] hc-muted">
-                    Cara Pemrosesan File
+                    Cara Pemrosesan Dokumen
                   </h2>
                   <div className="mt-2 grid grid-cols-2 gap-2.5">
                     <button
@@ -631,7 +631,7 @@ export default function HomePage() {
                         Di Perangkat Anda
                       </div>
                       <div className="text-xs text-stone-600 hc-muted">
-                        Paling privat · Tanpa kirim file
+                        Privat · Tanpa unggah berkas
                       </div>
                     </button>
                     <button
@@ -648,14 +648,14 @@ export default function HomePage() {
                         Server Aman
                       </div>
                       <div className="text-xs text-stone-600 hc-muted">
-                        Untuk file besar &amp; password
+                        Untuk berkas besar &amp; enkripsi
                       </div>
                     </button>
                   </div>
                   <p className="mt-2 rounded-md border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-stone-700 hc-muted">
                     {!requiresServer
-                      ? "File diolah langsung di HP/laptop Anda tanpa dikirim ke internet. Paling aman untuk dokumen pribadi maupun rahasia."
-                      : "Cocok untuk mengecilkan file hasil scan besar atau mengunci password. File hanya singgah sementara saat diproses, tidak disimpan, dan langsung terhapus otomatis."}
+                      ? "Dokumen diproses langsung di perangkat Anda tanpa dikirim melalui jaringan internet. Pilihan paling aman untuk berkas pribadi maupun rahasia."
+                      : "Direkomendasikan untuk mengompresi dokumen pindai berukuran besar atau menambahkan kata sandi. Berkas hanya diproses sementara di memori server, tidak disimpan, dan langsung dihapus secara otomatis."}
                   </p>
                 </div>
 
@@ -674,10 +674,10 @@ export default function HomePage() {
                     />
                     <div>
                       <span className="block text-sm font-semibold text-stone-900">
-                        Hapus Metadata (Jejak File)
+                        Hapus Metadata (Informasi Tersembunyi)
                       </span>
                       <span className="block text-xs text-stone-600 hc-muted leading-relaxed">
-                        Bersihkan info penulis, perangkat, dan tanggal edit tersembunyi.
+                        Menghapus informasi internal dokumen seperti nama penulis, aplikasi pembuat, dan riwayat penyuntingan.
                       </span>
                     </div>
                   </label>
@@ -685,17 +685,17 @@ export default function HomePage() {
                   <div>
                     <label className="flex items-center gap-1.5 text-sm font-semibold text-stone-900 mb-0.5">
                       <Lock className="h-4 w-4 text-[#114B3F]" />
-                      Kunci dengan Password (Opsional)
+                      Lindungi dengan Kata Sandi (Opsional)
                     </label>
                     <p className="text-xs text-stone-600 hc-muted mb-2">
-                      Wajib password untuk membuka file (enkripsi AES-256).
+                      Penerima wajib memasukkan kata sandi ini untuk membuka dokumen (enkripsi AES-256).
                     </p>
                     <input
                       type="password"
                       suppressHydrationWarning
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Kosongkan jika tidak perlu dikunci"
+                      placeholder="Kosongkan apabila tidak memerlukan kata sandi"
                       className="hc-input w-full rounded-md border border-[#D6D3CD] px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-[#114B3F] focus:outline-none"
                     />
                   </div>

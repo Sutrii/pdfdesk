@@ -82,20 +82,20 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
             className="inline-flex items-center gap-1.5 rounded-md bg-[#114B3F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C382F] transition-colors cursor-pointer"
           >
             <Download className="h-4 w-4" />
-            Download Hasil
+            Unduh Hasil
           </button>
         </div>
       </div>
 
       <div className="mt-3 space-y-2">
-        <p className="text-xs text-stone-600 hc-muted">
-          <strong>Segel Keaslian Dokumen (SHA-256):</strong> Kode unik seperti sidik jari untuk membuktikan file asli tidak berubah atau rusak saat dibagikan.
+        <p className="text-xs text-stone-600 hc-muted leading-relaxed">
+          <strong>Segel Keaslian Dokumen (SHA-256):</strong> Kode unik berfungsi sebagai sidik jari digital untuk memastikan keaslian dan keutuhan dokumen setelah diproses.
         </p>
         <div className="grid gap-2.5 sm:grid-cols-2">
           <div className="rounded border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-stone-700 hc-muted">
-                File Asli (Input)
+                Dokumen Asli (Input)
               </span>
               <button
                 type="button"
@@ -122,7 +122,7 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
           <div className="rounded border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-stone-700 hc-muted">
-                File Hasil (Output)
+                Dokumen Hasil (Output)
               </span>
               <button
                 type="button"

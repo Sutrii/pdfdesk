@@ -25,7 +25,7 @@ export function GuideModal({ open, onClose }: GuideModalProps) {
               Panduan Penggunaan &amp; Penjelasan Keamanan
             </h2>
             <p className="text-sm text-zinc-600 hc-muted">
-              Ringkasan cara kerja PDFDesk agar mudah dipahami siapa saja
+              Penjelasan ringkas mengenai cara kerja dan standar keamanan PDFDesk
             </p>
           </div>
           <button
@@ -90,7 +90,7 @@ export function GuideModal({ open, onClose }: GuideModalProps) {
                     Di Perangkat Anda (Tanpa Upload)
                   </p>
                   <p className="text-xs leading-relaxed text-zinc-700 hc-muted">
-                    Semua proses berjalan langsung di HP/laptop Anda. File <strong>tidak pernah dikirim ke internet</strong>.
+                    Seluruh proses dilakukan langsung di perangkat Anda. Dokumen <strong>tidak pernah dikirim melalui jaringan internet</strong>.
                   </p>
                 </div>
               </div>
@@ -102,7 +102,7 @@ export function GuideModal({ open, onClose }: GuideModalProps) {
                     Server Aman (RAM-Only)
                   </p>
                   <p className="text-xs leading-relaxed text-zinc-700 hc-muted">
-                    Untuk kompresi berat atau password. File hanya singgah di memori sementara (RAM), bukan harddisk, lalu <strong>langsung terhapus otomatis</strong>.
+                    Digunakan untuk kompresi berkas besar atau enkripsi kata sandi. Dokumen hanya diproses sementara di memori server, tidak disimpan ke disk, dan <strong>langsung dihapus secara otomatis</strong>.
                   </p>
                 </div>
               </div>
@@ -111,10 +111,10 @@ export function GuideModal({ open, onClose }: GuideModalProps) {
                 <Lock className="mt-0.5 h-5 w-5 shrink-0 text-zinc-600" />
                 <div>
                   <p className="text-sm font-medium text-zinc-900">
-                    Kunci Password AES-256
+                    Perlindungan Kata Sandi AES-256
                   </p>
                   <p className="text-xs leading-relaxed text-zinc-700 hc-muted">
-                    Enkripsi standar perbankan. File tidak bisa dibuka siapa pun tanpa password yang Anda buat.
+                    Menggunakan standar enkripsi kelas perbankan. Dokumen tidak dapat dibuka tanpa memasukkan kata sandi yang telah Anda tetapkan.
                   </p>
                 </div>
               </div>
