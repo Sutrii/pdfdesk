@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: auditpdf-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - MAX_FILE_SIZE_MB=250
+      - PROCESS_TIMEOUT_SEC=120
+      - ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+    read_only: true
+    tmpfs:
+      - /dev/shm:rw,noexec,nosuid,size=1g
+      - /tmp:rw,noexec,nosuid,size=256m
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=http://localhost:8000
+    container_name: auditpdf-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
