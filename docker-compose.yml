@@ -9,9 +9,18 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       - MAX_FILE_SIZE_MB=250
+      - MAX_MERGE_FILES=20
+      - MAX_TOTAL_MERGE_MB=300
+      - MAX_PAGES=500
+      - RATE_LIMIT_PER_MIN=20
       - PROCESS_TIMEOUT_SEC=120
+      - ENABLE_DOCS=false
       - ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
     read_only: true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 2g
     tmpfs:
       - /dev/shm:rw,noexec,nosuid,size=1g
       - /tmp:rw,noexec,nosuid,size=256m
@@ -28,5 +37,12 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
+    read_only: true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - backend

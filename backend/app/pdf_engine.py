@@ -1,4 +1,5 @@
 import io
+import logging
 import os
 import secrets
 import shutil
@@ -10,6 +11,9 @@ from typing import Sequence
 from fastapi import HTTPException
 from pypdf import PdfReader, PdfWriter
 
+from .security import MAX_PAGES
+
+logger = logging.getLogger("pdfdesk")
 PROCESS_TIMEOUT_SEC = int(os.getenv("PROCESS_TIMEOUT_SEC", "120"))
 
 
@@ -40,13 +44,15 @@ def _run_cmd(cmd: Sequence[str], cwd: Path) -> None:
             detail="PDF processing timed out.",
         ) from exc
 
+    is_qpdf = Path(cmd[0]).name.startswith("qpdf")
     # qpdf exit code 3 means succeeded with warnings
-    if res.returncode not in (0, 3) and cmd[0].endswith("qpdf"):
+    if (is_qpdf and res.returncode not in (0, 3)) or (not is_qpdf and res.returncode != 0):
         err = res.stderr.decode("utf-8", errors="ignore").strip()
-        raise HTTPException(status_code=422, detail=f"QPDF error: {err or 'Failed to process PDF'}")
-    if res.returncode != 0 and not cmd[0].endswith("qpdf"):
-        err = res.stderr.decode("utf-8", errors="ignore").strip()
-        raise HTTPException(status_code=422, detail=f"Engine error: {err or 'Failed to process PDF'}")
+        logger.warning("PDF engine failure (%s, code=%s): %s", cmd[0], res.returncode, err[:500])
+        raise HTTPException(
+            status_code=422,
+            detail="Failed to process PDF. Ensure the document is valid and not corrupted.",
+        )
 
 
 def _strip_metadata_file(src: Path, dst: Path) -> None:
@@ -62,10 +68,9 @@ def _strip_metadata_file(src: Path, dst: Path) -> None:
 
 
 def _encrypt_pdf_file(src: Path, dst: Path, password: str) -> None:
-    """Encrypt PDF with AES-256 via QPDF."""
+    """Encrypt PDF with AES-256 via QPDF argfile (keeps password out of process argv)."""
     qpdf = _which_bin("qpdf")
     if not qpdf:
-        # Fallback to pypdf AES-256 if qpdf binary isn't installed locally
         reader = PdfReader(str(src))
         writer = PdfWriter()
         writer.append(reader)
@@ -75,10 +80,16 @@ def _encrypt_pdf_file(src: Path, dst: Path, password: str) -> None:
         return
 
     owner_pw = secrets.token_urlsafe(24)
-    _run_cmd(
-        [qpdf, "--encrypt", password, owner_pw, "256", "--", str(src), str(dst)],
-        cwd=src.parent,
+    argfile = src.parent / f".enc_args_{secrets.token_hex(6)}"
+    argfile.write_text(
+        f"--encrypt\n{password}\n{owner_pw}\n256\n--\n",
+        encoding="utf-8",
     )
+    try:
+        os.chmod(argfile, 0o600)
+        _run_cmd([qpdf, f"@{argfile}", str(src), str(dst)], cwd=src.parent)
+    finally:
+        argfile.unlink(missing_ok=True)
 
 
 def _finalize_pdf(
@@ -103,7 +114,7 @@ def _finalize_pdf(
 
 
 def parse_page_ranges(ranges_str: str, total_pages: int) -> list[int]:
-    """Parse 1-based page ranges like '1-3, 5, 7-9' into sorted/ordered 1-based page numbers."""
+    """Parse 1-based page ranges like '1-3, 5, 7-9' with a strict MAX_PAGES cap."""
     pages: list[int] = []
     parts = [p.strip() for p in ranges_str.split(",") if p.strip()]
     if not parts:
@@ -120,6 +131,11 @@ def parse_page_ranges(ranges_str: str, total_pages: int) -> list[int]:
                     status_code=400,
                     detail=f"Page range '{part}' is out of bounds (1-{total_pages}).",
                 )
+            if len(pages) + (end - start + 1) > MAX_PAGES:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Selected page count exceeds maximum limit of {MAX_PAGES} pages.",
+                )
             pages.extend(range(start, end + 1))
         else:
             if not part.isdigit():
@@ -129,6 +145,11 @@ def parse_page_ranges(ranges_str: str, total_pages: int) -> list[int]:
                 raise HTTPException(
                     status_code=400,
                     detail=f"Page {num} is out of bounds (1-{total_pages}).",
+                )
+            if len(pages) + 1 > MAX_PAGES:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Selected page count exceeds maximum limit of {MAX_PAGES} pages.",
                 )
             pages.append(num)
     return pages
@@ -177,6 +198,11 @@ def split_pdf(
     total_pages = len(reader.pages)
     if total_pages == 0:
         raise HTTPException(status_code=400, detail="PDF has no pages.")
+    if total_pages > MAX_PAGES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Document has {total_pages} pages, exceeding the {MAX_PAGES}-page server limit.",
+        )
 
     qpdf = _which_bin("qpdf")
 
@@ -246,6 +272,7 @@ def compress_pdf(
         _run_cmd(
             [
                 gs,
+                "-dSAFER",
                 "-sDEVICE=pdfwrite",
                 "-dCompatibilityLevel=1.5",
                 f"-dPDFSETTINGS={gs_settings[preset]}",
@@ -282,7 +309,6 @@ def compress_pdf(
         with compressed.open("wb") as f:
             writer.write(f)
 
-    # Keep original if compression did not reduce size (and no encryption/sanitization forced)
     if compressed.exists() and compressed.stat().st_size > src.stat().st_size and preset == "lossless":
         compressed = src
 
