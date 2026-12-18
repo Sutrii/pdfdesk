@@ -18,6 +18,9 @@ export const metadata: Metadata = {
   title: "PDFDesk — Private Document Workspace",
   description:
     "Minimalist, zero-retention PDF merge, split, and compression workspace for private and professional documents.",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
