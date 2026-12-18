@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityWidget } from "@/components/AccessibilityWidget";
+import { ActionModal, type ActionModalState } from "@/components/ActionModal";
 import { DocumentVector } from "@/components/DocumentVector";
 import { GuideModal } from "@/components/GuideModal";
 import { formatBytes, ResultCard } from "@/components/ResultCard";
@@ -62,8 +63,42 @@ export default function HomePage() {
   // Processing state
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ProcessResult | null>(null);
+  const [modal, setModal] = useState<ActionModalState>({
+    open: false,
+    variant: "error",
+    title: "",
+    message: "",
+  });
+
+  const showErrorModal = (title: string, message: string, hint?: string) => {
+    setModal({
+      open: true,
+      variant: "error",
+      title,
+      message,
+      hint,
+    });
+  };
+
+  const showConfirmModal = (
+    title: string,
+    message: string,
+    confirmLabel: string,
+    onConfirm: () => void,
+    hint?: string
+  ) => {
+    setModal({
+      open: true,
+      variant: "confirm",
+      title,
+      message,
+      hint,
+      confirmLabel,
+      cancelLabel: "Batal",
+      onConfirm,
+    });
+  };
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -76,7 +111,6 @@ export default function HomePage() {
 
   const addFiles = useCallback(
     async (incoming: FileList | File[]) => {
-      setError(null);
       setResult(null);
 
       const pdfs = Array.from(incoming).filter(
@@ -84,7 +118,11 @@ export default function HomePage() {
       );
 
       if (pdfs.length === 0) {
-        setError("Hanya file berformat .pdf yang didukung.");
+        showErrorModal(
+          "Format File Tidak Didukung",
+          "PDFDesk hanya menerima dokumen berformat .pdf.",
+          "Pastikan file yang Anda pilih atau seret memiliki ekstensi .pdf yang valid."
+        );
         return;
       }
 
@@ -115,7 +153,6 @@ export default function HomePage() {
 
   const handleTabChange = (tab: ToolTab) => {
     setActiveTab(tab);
-    setError(null);
     setResult(null);
     if (tab !== "merge" && files.length > 1) {
       setFiles([files[0]]);
@@ -142,25 +179,8 @@ export default function HomePage() {
     password.trim().length > 0 ||
     (activeTab === "compress" && compressPreset !== "lossless");
 
-  const handleProcess = async () => {
-    setError(null);
+  const executeProcess = async () => {
     setResult(null);
-
-    if (files.length === 0) {
-      setError("Pilih minimal satu file PDF terlebih dahulu.");
-      return;
-    }
-    if (activeTab === "merge" && files.length < 2) {
-      setError("Mode Merge membutuhkan minimal 2 file PDF.");
-      return;
-    }
-    if (requiresServer && !serverHealth.available) {
-      setError(
-        "Opsi ini (Kompresi DPI / Password AES-256 / Server Aman) membutuhkan backend aktif. Jalankan backend atau pilih mode Di Perangkat Anda."
-      );
-      return;
-    }
-
     setIsProcessing(true);
     try {
       const rawFiles = files.map((f) => f.file);
@@ -202,10 +222,53 @@ export default function HomePage() {
 
       setResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Terjadi kesalahan saat memproses PDF.");
+      showErrorModal(
+        "Gagal Memproses Dokumen",
+        err instanceof Error ? err.message : "Terjadi kesalahan saat memproses PDF.",
+        "Periksa kembali file PDF, rentang halaman, atau koneksi server Anda."
+      );
     } finally {
       setIsProcessing(false);
     }
+  };
+
+  const handleProcess = () => {
+    if (files.length === 0) {
+      showErrorModal(
+        "Belum Ada File Dipilih",
+        "Pilih minimal satu file PDF terlebih dahulu sebelum memproses."
+      );
+      return;
+    }
+    if (activeTab === "merge" && files.length < 2) {
+      showErrorModal(
+        "File Kurang untuk Digabungkan",
+        "Mode Gabung (Merge) membutuhkan minimal 2 file PDF.",
+        "Klik tombol 'Tambah File' untuk memasukkan dokumen PDF kedua."
+      );
+      return;
+    }
+    if (requiresServer && !serverHealth.available) {
+      showErrorModal(
+        "Server Aman Sedang Offline",
+        "Opsi yang Anda pilih (Kompresi Balanced/Aggressive, Password AES-256, atau Server Aman) membutuhkan backend aktif.",
+        "Jalankan backend server atau ubah ke mode 'Di Perangkat' dan kompresi 'Lossless' untuk memproses langsung di browser."
+      );
+      return;
+    }
+
+    if (requiresServer) {
+      showConfirmModal(
+        "Konfirmasi Pemrosesan Server Aman",
+        `Anda akan memproses ${files.length} dokumen menggunakan Server Aman (RAM-Only).`,
+        "Ya, Proses Sekarang",
+        executeProcess,
+        "File hanya diproses di memori sementara (RAM), tidak disimpan ke disk, dan langsung terhapus otomatis setelah selesai."
+      );
+      return;
+    }
+
+    executeProcess();
   };
 
   return (
@@ -357,8 +420,15 @@ export default function HomePage() {
                       type="button"
                       suppressHydrationWarning
                       onClick={() => {
-                        setFiles([]);
-                        setResult(null);
+                        showConfirmModal(
+                          "Bersihkan Antrean Dokumen?",
+                          `Seluruh ${files.length} dokumen yang sudah dipilih akan dihapus dari daftar kerja.`,
+                          "Ya, Bersihkan",
+                          () => {
+                            setFiles([]);
+                            setResult(null);
+                          }
+                        );
                       }}
                       className="text-sm text-stone-600 hover:text-stone-950 cursor-pointer"
                     >
@@ -533,7 +603,6 @@ export default function HomePage() {
                 result={result}
                 onReset={() => {
                   setResult(null);
-                  setError(null);
                 }}
               />
             )}
@@ -638,12 +707,6 @@ export default function HomePage() {
                   </div>
                 )}
 
-                {error && (
-                  <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2.5 text-sm text-red-800">
-                    {error}
-                  </div>
-                )}
-
                 <button
                   type="button"
                   suppressHydrationWarning
@@ -688,6 +751,10 @@ export default function HomePage() {
       </footer>
 
       <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <ActionModal
+        modal={modal}
+        onClose={() => setModal((prev) => ({ ...prev, open: false }))}
+      />
       <AccessibilityWidget />
     </div>
   );
