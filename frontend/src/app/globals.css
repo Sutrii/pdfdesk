@@ -75,3 +75,32 @@ body {
   border-width: 1.5px !important;
   color: #000000 !important;
 }
+
+/* Accessibility: Dyslexia-Friendly Font & Letter Differentiation */
+.a11y-dyslexia body {
+  font-family: Verdana, Tahoma, "Trebuchet MS", sans-serif !important;
+  letter-spacing: 0.03em;
+  word-spacing: 0.1em;
+}
+
+/* Accessibility: Wide Line & Letter Spacing */
+.a11y-wide-spacing body {
+  letter-spacing: 0.04em !important;
+  word-spacing: 0.14em !important;
+  line-height: 1.75 !important;
+}
+
+/* Accessibility: Highlight Interactive Controls */
+.a11y-highlight-links button:not([disabled]),
+.a11y-highlight-links a,
+.a11y-highlight-links input,
+.a11y-highlight-links label {
+  outline: 2px solid #d97706 !important;
+  outline-offset: 2px !important;
+}
+
+/* Accessibility: Large High-Visibility Cursor */
+.a11y-large-cursor,
+.a11y-large-cursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M4 3L4 29L11 22L17 33L21 31L15 20L25 20Z' fill='%23114B3F' stroke='%23FFFFFF' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3, auto !important;
+}
