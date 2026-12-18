@@ -253,6 +253,7 @@ export default function HomePage() {
               <button
                 key={tab.id}
                 type="button"
+                suppressHydrationWarning
                 onClick={() => handleTabChange(tab.id)}
                 className={`rounded-md px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   activeTab === tab.id
@@ -501,6 +502,7 @@ export default function HomePage() {
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <button
                     type="button"
+                    suppressHydrationWarning
                     onClick={() => setExecEnv("local")}
                     className={`rounded-md border px-3 py-2 text-left transition-colors cursor-pointer ${
                       !requiresServer
@@ -513,6 +515,7 @@ export default function HomePage() {
                   </button>
                   <button
                     type="button"
+                    suppressHydrationWarning
                     onClick={() => setExecEnv("server")}
                     className={`rounded-md border px-3 py-2 text-left transition-colors cursor-pointer ${
                       requiresServer
@@ -534,6 +537,7 @@ export default function HomePage() {
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
+                    suppressHydrationWarning
                     checked={sanitizeMetadata}
                     onChange={(e) => setSanitizeMetadata(e.target.checked)}
                     className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-zinc-900"
@@ -558,6 +562,7 @@ export default function HomePage() {
                   </p>
                   <input
                     type="password"
+                    suppressHydrationWarning
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Kosongkan jika tidak perlu dikunci"
@@ -579,6 +584,7 @@ export default function HomePage() {
 
               <button
                 type="button"
+                suppressHydrationWarning
                 disabled={isProcessing || files.length === 0}
                 onClick={handleProcess}
                 className="w-full rounded-md bg-zinc-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors cursor-pointer"
