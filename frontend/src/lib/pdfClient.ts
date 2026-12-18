@@ -32,6 +32,22 @@ function stripMetadata(doc: PDFDocument): void {
   doc.setCreator("");
 }
 
+async function loadPdfSafely(buf: ArrayBuffer, filename?: string): Promise<PDFDocument> {
+  try {
+    return await PDFDocument.load(buf);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message.toLowerCase() : "";
+    if (msg.includes("encrypted")) {
+      throw new Error(
+        `Dokumen${filename ? ` '${filename}'` : ""} terkunci password. Buka kuncinya terlebih dahulu sebelum diproses.`
+      );
+    }
+    throw new Error(
+      `File${filename ? ` '${filename}'` : ""} tidak dapat dibaca atau rusak.`
+    );
+  }
+}
+
 function parsePageRanges(rangesStr: string, totalPages: number): number[] {
   const pages: number[] = [];
   const parts = rangesStr
@@ -84,8 +100,8 @@ export async function mergePdfsClient(
   const inputSha256 = await sha256Hex(combined.buffer);
 
   const mergedDoc = await PDFDocument.create();
-  for (const buf of buffers) {
-    const srcDoc = await PDFDocument.load(buf);
+  for (let i = 0; i < buffers.length; i++) {
+    const srcDoc = await loadPdfSafely(buffers[i], files[i]?.name);
     const copiedPages = await mergedDoc.copyPages(srcDoc, srcDoc.getPageIndices());
     for (const page of copiedPages) {
       mergedDoc.addPage(page);
@@ -119,7 +135,7 @@ export async function splitPdfClient(
 ): Promise<ProcessResult> {
   const buf = await file.arrayBuffer();
   const inputSha256 = await sha256Hex(buf);
-  const srcDoc = await PDFDocument.load(buf);
+  const srcDoc = await loadPdfSafely(buf, file.name);
   const totalPages = srcDoc.getPageCount();
 
   if (mode === "range") {
@@ -184,7 +200,7 @@ export async function compressPdfClient(
 ): Promise<ProcessResult> {
   const buf = await file.arrayBuffer();
   const inputSha256 = await sha256Hex(buf);
-  const doc = await PDFDocument.load(buf);
+  const doc = await loadPdfSafely(buf, file.name);
 
   if (sanitizeMetadata) {
     stripMetadata(doc);
@@ -194,16 +210,21 @@ export async function compressPdfClient(
     useObjectStreams: true,
     addDefaultPage: false,
   });
-  const outBuffer = outBytes.buffer.slice(outBytes.byteOffset, outBytes.byteOffset + outBytes.byteLength) as ArrayBuffer;
-  const outputSha256 = await sha256Hex(outBuffer);
+
+  // Avoid inflating an already-optimized PDF when metadata sanitization isn't changing it
+  const useOriginal = !sanitizeMetadata && outBytes.byteLength > buf.byteLength;
+  const finalBuffer = useOriginal
+    ? buf
+    : (outBytes.buffer.slice(outBytes.byteOffset, outBytes.byteOffset + outBytes.byteLength) as ArrayBuffer);
+  const outputSha256 = await sha256Hex(finalBuffer);
 
   return {
-    blob: new Blob([outBuffer], { type: "application/pdf" }),
+    blob: new Blob([finalBuffer], { type: "application/pdf" }),
     filename: "compressed_document.pdf",
     inputSha256,
     outputSha256,
     inputSize: buf.byteLength,
-    outputSize: outBytes.byteLength,
+    outputSize: finalBuffer.byteLength,
     executionMode: "local",
   };
 }

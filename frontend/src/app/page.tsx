@@ -50,7 +50,7 @@ export default function HomePage() {
 
   // Split options
   const [splitMode, setSplitMode] = useState<SplitMode>("range");
-  const [pageRanges, setPageRanges] = useState<string>("1-2");
+  const [pageRanges, setPageRanges] = useState<string>("1");
 
   // Compress options
   const [compressPreset, setCompressPreset] = useState<CompressPreset>("lossless");
@@ -68,7 +68,10 @@ export default function HomePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    checkServerHealth().then(setServerHealth);
+    const refreshHealth = () => checkServerHealth().then(setServerHealth);
+    refreshHealth();
+    window.addEventListener("focus", refreshHealth);
+    return () => window.removeEventListener("focus", refreshHealth);
   }, []);
 
   const addFiles = useCallback(
@@ -629,6 +632,12 @@ export default function HomePage() {
               </div>
 
               <div className="space-y-3 pt-2">
+                {requiresServer && !serverHealth.available && (
+                  <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    Opsi ini membutuhkan <strong>Server Aman</strong> yang sedang offline. Jalankan backend atau pilih mode <strong>Di Perangkat</strong> / <strong>Lossless</strong>.
+                  </div>
+                )}
+
                 {error && (
                   <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2.5 text-sm text-red-800">
                     {error}
