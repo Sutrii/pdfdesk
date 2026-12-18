@@ -614,12 +614,9 @@ export default function HomePage() {
               <div className="space-y-4">
                 <div>
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-[#114B3F] hc-muted">
-                    Tempat Pemrosesan File
+                    Cara Pemrosesan File
                   </h2>
-                  <p className="mt-1 text-xs text-stone-600 hc-muted">
-                    Mode lokal mengolah file langsung di perangkat Anda tanpa internet.
-                  </p>
-                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                  <div className="mt-2 grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       suppressHydrationWarning
@@ -631,10 +628,10 @@ export default function HomePage() {
                       }`}
                     >
                       <div className="text-sm font-semibold text-stone-900">
-                        Di Perangkat
+                        Di Perangkat Anda
                       </div>
                       <div className="text-xs text-stone-600 hc-muted">
-                        Tanpa upload
+                        Paling privat · Tanpa kirim file
                       </div>
                     </button>
                     <button
@@ -651,10 +648,15 @@ export default function HomePage() {
                         Server Aman
                       </div>
                       <div className="text-xs text-stone-600 hc-muted">
-                        RAM auto-hapus
+                        Untuk file besar &amp; password
                       </div>
                     </button>
                   </div>
+                  <p className="mt-2 rounded-md border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-stone-700 hc-muted">
+                    {!requiresServer
+                      ? "File diolah langsung di HP/laptop Anda tanpa dikirim ke internet. Paling aman untuk dokumen pribadi maupun rahasia."
+                      : "Cocok untuk mengecilkan file hasil scan besar atau mengunci password. File hanya singgah sementara saat diproses, tidak disimpan, dan langsung terhapus otomatis."}
+                  </p>
                 </div>
 
                 <div className="border-t border-[#E4E1D8] pt-4 space-y-4">
