@@ -102,7 +102,7 @@ export async function mergePdfsClient(
 
   return {
     blob: new Blob([outBuffer], { type: "application/pdf" }),
-    filename: "merged_audit.pdf",
+    filename: "merged_document.pdf",
     inputSha256,
     outputSha256,
     inputSize: totalInputSize,
@@ -199,7 +199,7 @@ export async function compressPdfClient(
 
   return {
     blob: new Blob([outBuffer], { type: "application/pdf" }),
-    filename: "compressed_audit.pdf",
+    filename: "compressed_document.pdf",
     inputSha256,
     outputSha256,
     inputSize: buf.byteLength,

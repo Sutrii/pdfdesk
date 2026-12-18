@@ -1,9 +1,9 @@
-# AuditPDF — Zero-Retention PDF Processing System
+# PDFDesk — Private & Zero-Retention PDF Workspace
 
-Sistem pemrosesan PDF (Merge, Split, Compress) yang dirancang untuk dokumen sensitif dan kebutuhan audit:
+Sistem pemrosesan PDF (Merge, Split, Compress) yang dirancang untuk menjaga kerahasiaan dokumen pribadi maupun profesional:
 - **Mode Browser Local (Default):** Diproses 100% di browser (`pdf-lib` + Web Crypto API) tanpa mengunggah file ke server.
 - **Mode Isolated Server:** Backend FastAPI + QPDF + Ghostscript yang berjalan di RAM (`tmpfs`), `read_only` container, tanpa penyimpanan permanen (*zero-retention*).
-- **Kontrol Audit:** *Metadata Sanitizer*, verifikasi integritas **SHA-256** (input & output), dan enkripsi **AES-256**.
+- **Kontrol Keamanan & Integritas:** *Metadata Sanitizer*, verifikasi **SHA-256** (input & output), dan enkripsi **AES-256**.
 
 ---
 

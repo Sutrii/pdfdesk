@@ -3,7 +3,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: auditpdf-backend
+    container_name: pdfdesk-backend
     restart: unless-stopped
     ports:
       - "127.0.0.1:8000:8000"
@@ -24,7 +24,7 @@ services:
       dockerfile: Dockerfile
       args:
         - NEXT_PUBLIC_API_URL=http://localhost:8000
-    container_name: auditpdf-frontend
+    container_name: pdfdesk-frontend
     restart: unless-stopped
     ports:
       - "3000:3000"

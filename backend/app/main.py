@@ -8,7 +8,7 @@ from .pdf_engine import check_engines, compress_pdf, merge_pdfs, split_pdf
 from .security import ephemeral_workdir, sha256_bytes, validate_pdf_bytes
 
 app = FastAPI(
-    title="AuditPDF Isolated Engine",
+    title="PDFDesk Isolated Engine",
     version="1.0.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
@@ -78,7 +78,7 @@ async def api_merge(
         content=out_bytes,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": 'attachment; filename="merged_audit.pdf"',
+            "Content-Disposition": 'attachment; filename="merged_document.pdf"',
             "X-Input-SHA256": input_hash,
             "X-Output-SHA256": output_hash,
             "X-Input-Size": str(total_input_size),
@@ -155,7 +155,7 @@ async def api_compress(
         content=out_bytes,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": 'attachment; filename="compressed_audit.pdf"',
+            "Content-Disposition": 'attachment; filename="compressed_document.pdf"',
             "X-Input-SHA256": input_hash,
             "X-Output-SHA256": output_hash,
             "X-Input-Size": str(len(data)),

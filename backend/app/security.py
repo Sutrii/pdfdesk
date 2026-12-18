@@ -48,7 +48,7 @@ def _get_ram_tmp_base() -> str | None:
 def ephemeral_workdir() -> Iterator[Path]:
     """Create an isolated temporary directory (RAM-backed when available) and wipe on exit."""
     base_dir = _get_ram_tmp_base()
-    tmp_path = Path(tempfile.mkdtemp(prefix="auditpdf_", dir=base_dir))
+    tmp_path = Path(tempfile.mkdtemp(prefix="pdfdesk_", dir=base_dir))
     try:
         yield tmp_path
     finally:

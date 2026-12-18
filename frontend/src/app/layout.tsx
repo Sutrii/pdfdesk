@@ -15,9 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AuditPDF — Secure Document Processing",
+  title: "PDFDesk — Private Document Workspace",
   description:
-    "Minimalist, zero-retention PDF merge, split, and compression workspace built for confidential audit workflows.",
+    "Minimalist, zero-retention PDF merge, split, and compression workspace for private and professional documents.",
 };
 
 export default function RootLayout({

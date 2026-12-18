@@ -72,7 +72,7 @@ export async function mergePdfsServer(
     method: "POST",
     body: form,
   });
-  return parseServerResponse(res, "merged_audit.pdf");
+  return parseServerResponse(res, "merged_document.pdf");
 }
 
 export async function splitPdfServer(
@@ -112,5 +112,5 @@ export async function compressPdfServer(
     method: "POST",
     body: form,
   });
-  return parseServerResponse(res, "compressed_audit.pdf");
+  return parseServerResponse(res, "compressed_document.pdf");
 }

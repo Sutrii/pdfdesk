@@ -212,10 +212,10 @@ export default function HomePage() {
             </div>
             <div>
               <h1 className="text-sm font-semibold tracking-tight text-zinc-900">
-                AuditPDF
+                PDFDesk
               </h1>
               <p className="text-xs text-zinc-500">
-                Zero-Retention Document Workspace
+                Private &amp; Zero-Retention PDF Tools
               </p>
             </div>
           </div>
@@ -457,7 +457,7 @@ export default function HomePage() {
                       {
                         id: "balanced",
                         title: "Balanced",
-                        desc: "150 DPI, ideal untuk dokumen scan audit (Server).",
+                        desc: "150 DPI, ideal untuk dokumen hasil scan (Server).",
                       },
                       {
                         id: "aggressive",
@@ -526,7 +526,7 @@ export default function HomePage() {
 
               <div className="border-t border-zinc-100 pt-4 space-y-4">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                  Kontrol Keamanan Audit
+                  Kontrol Keamanan Dokumen
                 </h2>
 
                 <label className="flex items-start gap-2.5 cursor-pointer">
