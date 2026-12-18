@@ -87,59 +87,64 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
         </div>
       </div>
 
-      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-        <div className="rounded border border-zinc-200 bg-zinc-50/70 px-3 py-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600 hc-muted">
-              Input SHA-256
-            </span>
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() => handleCopy(result.inputSha256, "in")}
-              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:text-zinc-950 cursor-pointer"
-            >
-              {copiedField === "in" ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" /> Disalin
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" /> Salin
-                </>
-              )}
-            </button>
+      <div className="mt-3 space-y-2">
+        <p className="text-xs text-stone-600 hc-muted">
+          <strong>Segel Keaslian Dokumen (SHA-256):</strong> Kode unik seperti sidik jari untuk membuktikan file asli tidak berubah atau rusak saat dibagikan.
+        </p>
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="rounded border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-700 hc-muted">
+                File Asli (Input)
+              </span>
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={() => handleCopy(result.inputSha256, "in")}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#114B3F] hover:text-[#0C382F] cursor-pointer"
+              >
+                {copiedField === "in" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" /> Disalin
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" /> Salin
+                  </>
+                )}
+              </button>
+            </div>
+            <p className="mt-1 truncate font-mono text-xs text-stone-800 font-mono-tabular" title={result.inputSha256}>
+              {result.inputSha256}
+            </p>
           </div>
-          <p className="mt-1 truncate font-mono text-xs text-zinc-800 font-mono-tabular" title={result.inputSha256}>
-            {result.inputSha256}
-          </p>
-        </div>
 
-        <div className="rounded border border-zinc-200 bg-zinc-50/70 px-3 py-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600 hc-muted">
-              Output SHA-256
-            </span>
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() => handleCopy(result.outputSha256, "out")}
-              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:text-zinc-950 cursor-pointer"
-            >
-              {copiedField === "out" ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-emerald-600" /> Disalin
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" /> Salin
-                </>
-              )}
-            </button>
+          <div className="rounded border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-stone-700 hc-muted">
+                File Hasil (Output)
+              </span>
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={() => handleCopy(result.outputSha256, "out")}
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#114B3F] hover:text-[#0C382F] cursor-pointer"
+              >
+                {copiedField === "out" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" /> Disalin
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" /> Salin
+                  </>
+                )}
+              </button>
+            </div>
+            <p className="mt-1 truncate font-mono text-xs text-stone-800 font-mono-tabular" title={result.outputSha256}>
+              {result.outputSha256}
+            </p>
           </div>
-          <p className="mt-1 truncate font-mono text-xs text-zinc-800 font-mono-tabular" title={result.outputSha256}>
-            {result.outputSha256}
-          </p>
         </div>
       </div>
     </div>
