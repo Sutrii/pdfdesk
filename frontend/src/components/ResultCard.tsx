@@ -43,22 +43,22 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
   };
 
   return (
-    <div className="mt-6 rounded-lg border border-zinc-200 bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 pb-4">
+    <div className="rounded-lg border border-emerald-200 bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-3">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-block h-2 w-2 rounded-full bg-emerald-600" />
-            <h3 className="text-sm font-semibold text-zinc-900">
+            <h3 className="text-xs font-semibold text-zinc-900">
               Dokumen Selesai Diproses
             </h3>
-            <span className="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
-              {result.executionMode === "local" ? "Browser Local" : "Isolated RAM Server"}
+            <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600">
+              {result.executionMode === "local" ? "Di Perangkat" : "Server RAM"}
             </span>
           </div>
-          <p className="mt-1 font-mono text-xs text-zinc-500 font-mono-tabular">
+          <p className="mt-0.5 font-mono text-[11px] text-zinc-500 font-mono-tabular">
             {result.filename} · {formatBytes(result.inputSize)} → {formatBytes(result.outputSize)}
             {deltaPercent > 0 && (
-              <span className="ml-2 text-emerald-700 font-medium">
+              <span className="ml-1.5 text-emerald-700 font-medium">
                 (-{deltaPercent}%)
               </span>
             )}
@@ -68,16 +68,18 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            suppressHydrationWarning
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors cursor-pointer"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3 w-3" />
             Reset
           </button>
           <button
             type="button"
+            suppressHydrationWarning
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             Download Hasil
@@ -85,16 +87,17 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-md border border-zinc-200 bg-zinc-50/60 p-3">
+      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+        <div className="rounded border border-zinc-200 bg-zinc-50/60 px-2.5 py-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+            <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-500">
               Input SHA-256
             </span>
             <button
               type="button"
+              suppressHydrationWarning
               onClick={() => handleCopy(result.inputSha256, "in")}
-              className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-zinc-900 cursor-pointer"
+              className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-zinc-900 cursor-pointer"
             >
               {copiedField === "in" ? (
                 <>
@@ -107,20 +110,21 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
               )}
             </button>
           </div>
-          <p className="mt-1.5 break-all font-mono text-[11px] text-zinc-700 font-mono-tabular">
+          <p className="mt-1 truncate font-mono text-[10px] text-zinc-700 font-mono-tabular" title={result.inputSha256}>
             {result.inputSha256}
           </p>
         </div>
 
-        <div className="rounded-md border border-zinc-200 bg-zinc-50/60 p-3">
+        <div className="rounded border border-zinc-200 bg-zinc-50/60 px-2.5 py-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+            <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-500">
               Output SHA-256
             </span>
             <button
               type="button"
+              suppressHydrationWarning
               onClick={() => handleCopy(result.outputSha256, "out")}
-              className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-zinc-900 cursor-pointer"
+              className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-zinc-900 cursor-pointer"
             >
               {copiedField === "out" ? (
                 <>
@@ -133,7 +137,7 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
               )}
             </button>
           </div>
-          <p className="mt-1.5 break-all font-mono text-[11px] text-zinc-700 font-mono-tabular">
+          <p className="mt-1 truncate font-mono text-[10px] text-zinc-700 font-mono-tabular" title={result.outputSha256}>
             {result.outputSha256}
           </p>
         </div>

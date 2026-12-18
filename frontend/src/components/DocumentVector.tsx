@@ -2,10 +2,10 @@
 
 export function DocumentVector({ active = false }: { active?: boolean }) {
   return (
-    <div className="relative flex items-center justify-center py-1 select-none">
+    <div className="relative flex items-center justify-center select-none">
       <svg
-        width="132"
-        height="88"
+        width="108"
+        height="72"
         viewBox="0 0 132 88"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -47,7 +47,6 @@ export function DocumentVector({ active = false }: { active?: boolean }) {
             stroke="#18181B"
             strokeWidth="1.5"
           />
-          {/* Folded corner */}
           <path
             d="M80 10V21C80 22.1046 80.8954 23 82 23H94"
             stroke="#18181B"
@@ -55,13 +54,11 @@ export function DocumentVector({ active = false }: { active?: boolean }) {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Document lines */}
           <rect x="53" y="23" width="18" height="3" rx="1.5" fill="#18181B" />
           <rect x="53" y="32" width="32" height="2.5" rx="1.25" fill="#D4D4D8" />
           <rect x="53" y="39" width="28" height="2.5" rx="1.25" fill="#D4D4D8" />
           <rect x="53" y="46" width="22" height="2.5" rx="1.25" fill="#E4E4E7" />
 
-          {/* Small PDF tag */}
           <rect x="53" y="56" width="20" height="9" rx="2.5" fill="#F4F4F5" stroke="#E4E4E7" />
           <text
             x="63"
@@ -76,7 +73,7 @@ export function DocumentVector({ active = false }: { active?: boolean }) {
           </text>
         </g>
 
-        {/* Verified lock/shield badge */}
+        {/* Verified badge */}
         <g className="animate-float-delayed">
           <circle
             cx="94"
