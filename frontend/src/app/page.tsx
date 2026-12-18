@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   FileText,
+  Globe,
   HelpCircle,
   Lock,
   Plus,
@@ -23,6 +24,7 @@ import {
   splitPdfServer,
   type ServerHealth,
 } from "@/lib/api";
+import { TRANSLATIONS, type Lang } from "@/lib/i18n";
 import {
   compressPdfClient,
   getPdfPageCount,
@@ -43,6 +45,7 @@ interface QueuedFile {
 }
 
 export default function HomePage() {
+  const [lang, setLang] = useState<Lang>("id");
   const [activeTab, setActiveTab] = useState<ToolTab>("merge");
   const [files, setFiles] = useState<QueuedFile[]>([]);
   const [execEnv, setExecEnv] = useState<ExecutionEnv>("local");
@@ -71,6 +74,26 @@ export default function HomePage() {
     message: "",
   });
 
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    const savedLang = localStorage.getItem("pdfdesk_lang") as Lang | null;
+    if (savedLang === "id" || savedLang === "en") setLang(savedLang);
+  }, []);
+
+  const handleLangChange = (next: Lang) => {
+    setLang(next);
+    localStorage.setItem("pdfdesk_lang", next);
+  };
+
+  useEffect(() => {
+    const refreshHealth = () => checkServerHealth().then(setServerHealth);
+    refreshHealth();
+    window.addEventListener("focus", refreshHealth);
+    return () => window.removeEventListener("focus", refreshHealth);
+  }, []);
+
   const showErrorModal = (title: string, message: string, hint?: string) => {
     setModal({
       open: true,
@@ -95,19 +118,10 @@ export default function HomePage() {
       message,
       hint,
       confirmLabel,
-      cancelLabel: "Batal",
+      cancelLabel: t.modal.cancel,
       onConfirm,
     });
   };
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const refreshHealth = () => checkServerHealth().then(setServerHealth);
-    refreshHealth();
-    window.addEventListener("focus", refreshHealth);
-    return () => window.removeEventListener("focus", refreshHealth);
-  }, []);
 
   const addFiles = useCallback(
     async (incoming: FileList | File[]) => {
@@ -119,9 +133,9 @@ export default function HomePage() {
 
       if (pdfs.length === 0) {
         showErrorModal(
-          "Format File Tidak Didukung",
-          "PDFDesk hanya menerima dokumen berformat .pdf.",
-          "Pastikan file yang Anda pilih atau seret memiliki ekstensi .pdf yang valid."
+          t.modal.badFormatTitle,
+          t.modal.badFormatMsg,
+          t.modal.badFormatHint
         );
         return;
       }
@@ -148,7 +162,7 @@ export default function HomePage() {
         setFiles([mapped[0]]);
       }
     },
-    [activeTab]
+    [activeTab, t.modal.badFormatHint, t.modal.badFormatMsg, t.modal.badFormatTitle]
   );
 
   const handleTabChange = (tab: ToolTab) => {
@@ -223,9 +237,9 @@ export default function HomePage() {
       setResult(res);
     } catch (err) {
       showErrorModal(
-        "Gagal Memproses Dokumen",
-        err instanceof Error ? err.message : "Terjadi kesalahan saat memproses PDF.",
-        "Periksa kembali file PDF, rentang halaman, atau koneksi server Anda."
+        t.modal.processErrTitle,
+        err instanceof Error ? err.message : t.modal.genericErr,
+        t.modal.processErrHint
       );
     } finally {
       setIsProcessing(false);
@@ -234,36 +248,33 @@ export default function HomePage() {
 
   const handleProcess = () => {
     if (files.length === 0) {
-      showErrorModal(
-        "Belum Ada File Dipilih",
-        "Pilih minimal satu file PDF terlebih dahulu sebelum memproses."
-      );
+      showErrorModal(t.modal.noFileTitle, t.modal.noFileMsg);
       return;
     }
     if (activeTab === "merge" && files.length < 2) {
       showErrorModal(
-        "File Kurang untuk Digabungkan",
-        "Mode Gabung (Merge) membutuhkan minimal 2 file PDF.",
-        "Klik tombol 'Tambah File' untuk memasukkan dokumen PDF kedua."
+        t.modal.mergeMinTitle,
+        t.modal.mergeMinMsg,
+        t.modal.mergeMinHint
       );
       return;
     }
     if (requiresServer && !serverHealth.available) {
       showErrorModal(
-        "Server Aman Sedang Offline",
-        "Opsi yang Anda pilih (Kompresi Balanced/Aggressive, Password AES-256, atau Server Aman) membutuhkan backend aktif.",
-        "Jalankan backend server atau ubah ke mode 'Di Perangkat' dan kompresi 'Lossless' untuk memproses langsung di browser."
+        t.modal.serverDownTitle,
+        t.modal.serverDownMsg,
+        t.modal.serverDownHint
       );
       return;
     }
 
     if (requiresServer) {
       showConfirmModal(
-        "Konfirmasi Pemrosesan Server Aman",
-        `Anda akan memproses ${files.length} dokumen menggunakan Server Aman (RAM-Only).`,
-        "Ya, Proses Sekarang",
+        t.modal.serverConfirmTitle,
+        t.modal.serverConfirmMsg(files.length),
+        t.modal.serverConfirmBtn,
         executeProcess,
-        "File hanya diproses di memori sementara (RAM), tidak disimpan ke disk, dan langsung terhapus otomatis setelah selesai."
+        t.modal.serverConfirmHint
       );
       return;
     }
@@ -285,12 +296,36 @@ export default function HomePage() {
                 PDFDesk
               </h1>
               <p className="text-xs text-stone-600 hc-muted">
-                Pengolahan Dokumen PDF yang Aman &amp; Privat
+                {t.brandSubtitle}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            {/* Language Switcher */}
+            <div
+              className="hc-card inline-flex items-center rounded-md border border-[#E4E1D8] bg-[#FAF9F6] p-0.5"
+              role="group"
+              aria-label="Language"
+            >
+              <Globe className="ml-1.5 mr-1 h-3.5 w-3.5 text-stone-500 hidden sm:inline" />
+              {(["id", "en"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  suppressHydrationWarning
+                  onClick={() => handleLangChange(code)}
+                  className={`rounded px-2 py-1 text-xs font-semibold uppercase transition-colors cursor-pointer ${
+                    lang === code
+                      ? "bg-[#114B3F] text-white"
+                      : "text-stone-600 hover:text-stone-900"
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+
             <button
               type="button"
               suppressHydrationWarning
@@ -298,17 +333,17 @@ export default function HomePage() {
               className="hc-card inline-flex items-center gap-1.5 rounded-md border border-[#E4E1D8] bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-[#EFF7F4] hover:border-[#86C5B0] hover:text-[#114B3F] transition-colors cursor-pointer"
             >
               <HelpCircle className="h-4 w-4 text-[#114B3F]" />
-              Panduan &amp; Keamanan
+              {t.guideBtn}
             </button>
 
-            <div className="hidden sm:flex items-center gap-1.5 rounded-md border border-[#B7DFD1] bg-[#EFF7F4] px-3 py-1.5 text-xs font-medium text-[#114B3F]">
+            <div className="hidden md:flex items-center gap-1.5 rounded-md border border-[#B7DFD1] bg-[#EFF7F4] px-3 py-1.5 text-xs font-medium text-[#114B3F]">
               <span
                 className={`h-2 w-2 rounded-full ${
                   serverHealth.available ? "bg-emerald-600" : "bg-amber-600"
                 }`}
               />
               <span>
-                {serverHealth.available ? "Server Aman: Online" : "Mode Lokal Siap"}
+                {serverHealth.available ? t.serverOnline : t.serverLocal}
               </span>
             </div>
           </div>
@@ -320,33 +355,25 @@ export default function HomePage() {
         {/* Segmented Tool Switcher */}
         <div className="mb-4 flex items-center justify-between gap-4 flex-wrap">
           <div className="hc-card inline-flex rounded-lg border border-[#E4E1D8] bg-white p-1">
-            {(
-              [
-                { id: "merge", label: "Gabung (Merge)" },
-                { id: "split", label: "Pisah (Split)" },
-                { id: "compress", label: "Kompres (Compress)" },
-              ] as const
-            ).map((tab) => (
+            {(["merge", "split", "compress"] as const).map((tabId) => (
               <button
-                key={tab.id}
+                key={tabId}
                 type="button"
                 suppressHydrationWarning
-                onClick={() => handleTabChange(tab.id)}
+                onClick={() => handleTabChange(tabId)}
                 className={`rounded-md px-4 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                  activeTab === tab.id
+                  activeTab === tabId
                     ? "bg-[#114B3F] text-white"
                     : "text-stone-700 hover:bg-[#F6F4EF] hover:text-stone-950"
                 }`}
               >
-                {tab.label}
+                {t.tabs[tabId]}
               </button>
             ))}
           </div>
 
           <p className="text-sm text-stone-700 hc-muted">
-            {activeTab === "merge" && "Gabungkan beberapa dokumen PDF menjadi satu berkas yang terurut."}
-            {activeTab === "split" && "Ekstrak halaman tertentu atau pisahkan menjadi beberapa dokumen terpisah."}
-            {activeTab === "compress" && "Perkecil ukuran dokumen PDF agar lebih ringkas untuk dikirim dan diarsipkan."}
+            {t.tabDesc[activeTab]}
           </p>
         </div>
 
@@ -388,23 +415,21 @@ export default function HomePage() {
               >
                 <DocumentVector active={isDragging} />
                 <p className="mt-3 text-base font-semibold text-stone-900">
-                  {activeTab === "merge"
-                    ? "Pilih atau seret beberapa dokumen PDF ke area ini"
-                    : "Pilih atau seret satu dokumen PDF ke area ini"}
+                  {activeTab === "merge" ? t.dropTitleMerge : t.dropTitleSingle}
                 </p>
                 <p className="mt-1 text-sm text-stone-600 hc-muted">
-                  Format .pdf · Diproses secara aman tanpa penyimpanan permanen
+                  {t.dropSubtitle}
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-[#B7DFD1] bg-[#EFF7F4] px-4 py-2 text-sm font-semibold text-[#114B3F] group-hover:bg-[#114B3F] group-hover:border-[#114B3F] group-hover:text-white transition-colors">
                   <Plus className="h-4 w-4" />
-                  Pilih File PDF
+                  {t.pickFileBtn}
                 </span>
               </div>
             ) : (
               <div className="hc-card rounded-xl border border-[#E4E1D8] bg-white">
                 <div className="flex items-center justify-between border-b border-[#E4E1D8] px-4 py-3">
                   <span className="text-sm font-semibold text-stone-900">
-                    Dokumen Terpilih ({files.length})
+                    {t.selectedDocs} ({files.length})
                   </span>
                   <div className="flex items-center gap-3">
                     <button
@@ -414,16 +439,16 @@ export default function HomePage() {
                       className="inline-flex items-center gap-1 text-sm font-semibold text-[#114B3F] hover:text-[#0C382F] cursor-pointer"
                     >
                       <Plus className="h-4 w-4" />
-                      {activeTab === "merge" ? "Tambah File" : "Ganti File"}
+                      {activeTab === "merge" ? t.addFile : t.replaceFile}
                     </button>
                     <button
                       type="button"
                       suppressHydrationWarning
                       onClick={() => {
                         showConfirmModal(
-                          "Bersihkan Antrean Dokumen?",
-                          `Seluruh ${files.length} dokumen yang sudah dipilih akan dihapus dari daftar kerja.`,
-                          "Ya, Bersihkan",
+                          t.modal.clearTitle,
+                          t.modal.clearMsg(files.length),
+                          t.modal.clearBtn,
                           () => {
                             setFiles([]);
                             setResult(null);
@@ -432,7 +457,7 @@ export default function HomePage() {
                       }}
                       className="text-sm text-stone-600 hover:text-stone-950 cursor-pointer"
                     >
-                      Bersihkan
+                      {t.clearAll}
                     </button>
                   </div>
                 </div>
@@ -452,7 +477,7 @@ export default function HomePage() {
                           </p>
                           <p className="font-mono text-xs text-stone-600 hc-muted font-mono-tabular">
                             {formatBytes(item.file.size)}
-                            {item.pages !== null && ` · ${item.pages} halaman`}
+                            {item.pages !== null && ` · ${item.pages} ${t.pagesUnit}`}
                           </p>
                         </div>
                       </div>
@@ -465,7 +490,7 @@ export default function HomePage() {
                               suppressHydrationWarning
                               disabled={idx === 0}
                               onClick={() => moveFile(idx, -1)}
-                              aria-label="Naikkan urutan"
+                              aria-label={t.moveUp}
                               className="rounded p-1.5 text-stone-600 hover:bg-[#F6F4EF] hover:text-stone-950 disabled:opacity-30 cursor-pointer"
                             >
                               <ArrowUp className="h-4 w-4" />
@@ -475,7 +500,7 @@ export default function HomePage() {
                               suppressHydrationWarning
                               disabled={idx === files.length - 1}
                               onClick={() => moveFile(idx, 1)}
-                              aria-label="Turunkan urutan"
+                              aria-label={t.moveDown}
                               className="rounded p-1.5 text-stone-600 hover:bg-[#F6F4EF] hover:text-stone-950 disabled:opacity-30 cursor-pointer"
                             >
                               <ArrowDown className="h-4 w-4" />
@@ -486,7 +511,7 @@ export default function HomePage() {
                           type="button"
                           suppressHydrationWarning
                           onClick={() => removeFile(item.id)}
-                          aria-label="Hapus file"
+                          aria-label={t.removeFile}
                           className="rounded p-1.5 text-stone-500 hover:bg-red-50 hover:text-red-700 cursor-pointer"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -502,7 +527,7 @@ export default function HomePage() {
             {activeTab === "split" && (
               <div className="hc-card rounded-xl border border-[#E4E1D8] bg-white p-4 space-y-3">
                 <span className="block text-sm font-semibold text-stone-900">
-                  Metode Pemisahan Halaman
+                  {t.splitTitle}
                 </span>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
@@ -515,7 +540,7 @@ export default function HomePage() {
                         : "border-[#E4E1D8] text-stone-700 hover:bg-[#F6F4EF]"
                     }`}
                   >
-                    Berdasarkan Rentang Halaman
+                    {t.splitRange}
                   </button>
                   <button
                     type="button"
@@ -527,21 +552,21 @@ export default function HomePage() {
                         : "border-[#E4E1D8] text-stone-700 hover:bg-[#F6F4EF]"
                     }`}
                   >
-                    Pisah Setiap Halaman (ZIP)
+                    {t.splitEach}
                   </button>
                 </div>
 
                 {splitMode === "range" && (
                   <div className="flex items-center gap-3">
                     <label className="shrink-0 text-sm font-medium text-stone-700">
-                      Halaman:
+                      {t.pagesLabel}
                     </label>
                     <input
                       type="text"
                       suppressHydrationWarning
                       value={pageRanges}
                       onChange={(e) => setPageRanges(e.target.value)}
-                      placeholder="Contoh: 1-3, 5, 8-10"
+                      placeholder={t.pagesPlaceholder}
                       className="hc-input w-full rounded-md border border-[#D6D3CD] px-3 py-2 font-mono text-sm text-stone-900 focus:border-[#114B3F] focus:outline-none"
                     />
                   </div>
@@ -552,44 +577,26 @@ export default function HomePage() {
             {activeTab === "compress" && (
               <div className="hc-card rounded-xl border border-[#E4E1D8] bg-white p-4 space-y-3">
                 <span className="block text-sm font-semibold text-stone-900">
-                  Tingkat Kompresi
+                  {t.compressTitle}
                 </span>
                 <div className="grid gap-2.5 sm:grid-cols-3">
-                  {(
-                    [
-                      {
-                        id: "lossless",
-                        title: "Lossless",
-                        desc: "Kualitas tetap utuh 100% (Pemrosesan Lokal).",
-                      },
-                      {
-                        id: "balanced",
-                        title: "Balanced",
-                        desc: "150 DPI, ideal untuk dokumen pindai (Server).",
-                      },
-                      {
-                        id: "aggressive",
-                        title: "Aggressive",
-                        desc: "72 DPI, ukuran berkas paling ringkas (Server).",
-                      },
-                    ] as const
-                  ).map((preset) => (
+                  {(["lossless", "balanced", "aggressive"] as const).map((presetId) => (
                     <button
-                      key={preset.id}
+                      key={presetId}
                       type="button"
                       suppressHydrationWarning
-                      onClick={() => setCompressPreset(preset.id)}
+                      onClick={() => setCompressPreset(presetId)}
                       className={`rounded-md border p-3 text-left transition-colors cursor-pointer ${
-                        compressPreset === preset.id
+                        compressPreset === presetId
                           ? "border-[#114B3F] bg-[#EFF7F4]"
                           : "border-[#E4E1D8] hover:bg-[#F6F4EF]"
                       }`}
                     >
                       <div className="text-sm font-semibold text-stone-900">
-                        {preset.title}
+                        {t.compressPresets[presetId].title}
                       </div>
                       <div className="mt-1 text-xs leading-snug text-stone-600 hc-muted">
-                        {preset.desc}
+                        {t.compressPresets[presetId].desc}
                       </div>
                     </button>
                   ))}
@@ -601,9 +608,8 @@ export default function HomePage() {
             {result && (
               <ResultCard
                 result={result}
-                onReset={() => {
-                  setResult(null);
-                }}
+                lang={lang}
+                onReset={() => setResult(null)}
               />
             )}
           </div>
@@ -614,7 +620,7 @@ export default function HomePage() {
               <div className="space-y-4">
                 <div>
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-[#114B3F] hc-muted">
-                    Cara Pemrosesan Dokumen
+                    {t.execTitle}
                   </h2>
                   <div className="mt-2 grid grid-cols-2 gap-2.5">
                     <button
@@ -628,10 +634,10 @@ export default function HomePage() {
                       }`}
                     >
                       <div className="text-sm font-semibold text-stone-900">
-                        Di Perangkat Anda
+                        {t.execLocalTitle}
                       </div>
                       <div className="text-xs text-stone-600 hc-muted">
-                        Privat · Tanpa unggah berkas
+                        {t.execLocalSub}
                       </div>
                     </button>
                     <button
@@ -645,23 +651,21 @@ export default function HomePage() {
                       }`}
                     >
                       <div className="text-sm font-semibold text-stone-900">
-                        Server Aman
+                        {t.execServerTitle}
                       </div>
                       <div className="text-xs text-stone-600 hc-muted">
-                        Untuk berkas besar &amp; enkripsi
+                        {t.execServerSub}
                       </div>
                     </button>
                   </div>
                   <p className="mt-2 rounded-md border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2 text-xs leading-relaxed text-stone-700 hc-muted">
-                    {!requiresServer
-                      ? "Dokumen diproses langsung di perangkat Anda tanpa dikirim melalui jaringan internet. Pilihan paling aman untuk berkas pribadi maupun rahasia."
-                      : "Direkomendasikan untuk mengompresi dokumen pindai berukuran besar atau menambahkan kata sandi. Berkas hanya diproses sementara di memori server, tidak disimpan, dan langsung dihapus secara otomatis."}
+                    {!requiresServer ? t.execLocalDesc : t.execServerDesc}
                   </p>
                 </div>
 
                 <div className="border-t border-[#E4E1D8] pt-4 space-y-4">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-[#114B3F] hc-muted">
-                    Kontrol Keamanan Dokumen
+                    {t.securityTitle}
                   </h2>
 
                   <label className="flex items-start gap-3 cursor-pointer">
@@ -674,10 +678,10 @@ export default function HomePage() {
                     />
                     <div>
                       <span className="block text-sm font-semibold text-stone-900">
-                        Hapus Metadata (Informasi Tersembunyi)
+                        {t.sanitizeTitle}
                       </span>
                       <span className="block text-xs text-stone-600 hc-muted leading-relaxed">
-                        Menghapus informasi internal dokumen seperti nama penulis, aplikasi pembuat, dan riwayat penyuntingan.
+                        {t.sanitizeDesc}
                       </span>
                     </div>
                   </label>
@@ -685,17 +689,17 @@ export default function HomePage() {
                   <div>
                     <label className="flex items-center gap-1.5 text-sm font-semibold text-stone-900 mb-0.5">
                       <Lock className="h-4 w-4 text-[#114B3F]" />
-                      Lindungi dengan Kata Sandi (Opsional)
+                      {t.passwordTitle}
                     </label>
                     <p className="text-xs text-stone-600 hc-muted mb-2">
-                      Penerima wajib memasukkan kata sandi ini untuk membuka dokumen (enkripsi AES-256).
+                      {t.passwordDesc}
                     </p>
                     <input
                       type="password"
                       suppressHydrationWarning
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Kosongkan apabila tidak memerlukan kata sandi"
+                      placeholder={t.passwordPlaceholder}
                       className="hc-input w-full rounded-md border border-[#D6D3CD] px-3 py-2 text-sm text-stone-900 placeholder:text-stone-500 focus:border-[#114B3F] focus:outline-none"
                     />
                   </div>
@@ -705,7 +709,7 @@ export default function HomePage() {
               <div className="space-y-3 pt-2">
                 {requiresServer && !serverHealth.available && (
                   <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-                    Opsi ini membutuhkan <strong>Server Aman</strong> yang sedang offline. Jalankan backend atau pilih mode <strong>Di Perangkat</strong> / <strong>Lossless</strong>.
+                    {t.serverOfflineWarn}
                   </div>
                 )}
 
@@ -716,7 +720,7 @@ export default function HomePage() {
                   onClick={handleProcess}
                   className="w-full rounded-lg bg-[#114B3F] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0C382F] disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500 transition-colors cursor-pointer"
                 >
-                  {isProcessing ? "Memproses Dokumen..." : "Proses Dokumen"}
+                  {isProcessing ? t.processingBtn : t.processBtn}
                 </button>
               </div>
             </div>
@@ -726,18 +730,18 @@ export default function HomePage() {
 
       {/* Compact Single-Line Footer Bar */}
       <footer className="border-t border-[#E4E1D8] bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-3 pr-20 text-xs text-stone-700 hc-muted">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-stone-700 hc-muted">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>
-              <strong className="font-mono text-[#114B3F]">01</strong> Pilih Alat &amp; File
+              <strong className="font-mono text-[#114B3F]">01</strong> {t.footerStep1}
             </span>
             <span className="text-stone-300">→</span>
             <span>
-              <strong className="font-mono text-[#114B3F]">02</strong> Atur Privasi &amp; Password
+              <strong className="font-mono text-[#114B3F]">02</strong> {t.footerStep2}
             </span>
             <span className="text-stone-300">→</span>
             <span>
-              <strong className="font-mono text-[#114B3F]">03</strong> Unduh &amp; Verifikasi SHA-256
+              <strong className="font-mono text-[#114B3F]">03</strong> {t.footerStep3}
             </span>
           </div>
 
@@ -747,17 +751,18 @@ export default function HomePage() {
             onClick={() => setGuideOpen(true)}
             className="font-semibold text-[#114B3F] hover:text-[#0C382F] hover:underline underline-offset-2 cursor-pointer"
           >
-            Baca Penjelasan Istilah &amp; Keamanan
+            {t.footerGuideLink}
           </button>
         </div>
       </footer>
 
-      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <GuideModal open={guideOpen} lang={lang} onClose={() => setGuideOpen(false)} />
       <ActionModal
         modal={modal}
+        lang={lang}
         onClose={() => setModal((prev) => ({ ...prev, open: false }))}
       />
-      <AccessibilityWidget />
+      <AccessibilityWidget lang={lang} />
     </div>
   );
 }

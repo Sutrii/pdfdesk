@@ -2,6 +2,7 @@
 
 import { AlertTriangle, ShieldAlert, X } from "lucide-react";
 import { useEffect } from "react";
+import { TRANSLATIONS, type Lang } from "@/lib/i18n";
 
 export type ModalVariant = "confirm" | "error";
 
@@ -18,10 +19,12 @@ export interface ActionModalState {
 
 interface ActionModalProps {
   modal: ActionModalState;
+  lang: Lang;
   onClose: () => void;
 }
 
-export function ActionModal({ modal, onClose }: ActionModalProps) {
+export function ActionModal({ modal, lang, onClose }: ActionModalProps) {
+  const m = TRANSLATIONS[lang].modal;
   useEffect(() => {
     if (!modal.open) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -74,7 +77,7 @@ export function ActionModal({ modal, onClose }: ActionModalProps) {
             type="button"
             suppressHydrationWarning
             onClick={onClose}
-            aria-label="Tutup dialog"
+            aria-label={m.close}
             className="rounded-md p-1.5 text-stone-400 hover:bg-[#F6F4EF] hover:text-stone-800 cursor-pointer"
           >
             <X className="h-4 w-4" />
@@ -107,7 +110,7 @@ export function ActionModal({ modal, onClose }: ActionModalProps) {
               onClick={onClose}
               className="rounded-md bg-[#114B3F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C382F] transition-colors cursor-pointer"
             >
-              {modal.confirmLabel || "Mengerti"}
+              {modal.confirmLabel || m.understand}
             </button>
           ) : (
             <>
@@ -117,7 +120,7 @@ export function ActionModal({ modal, onClose }: ActionModalProps) {
                 onClick={onClose}
                 className="rounded-md border border-[#D6D3CD] bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-[#F6F4EF] transition-colors cursor-pointer"
               >
-                {modal.cancelLabel || "Batal"}
+                {modal.cancelLabel || m.cancel}
               </button>
               <button
                 type="button"
@@ -129,7 +132,7 @@ export function ActionModal({ modal, onClose }: ActionModalProps) {
                 }}
                 className="rounded-md bg-[#114B3F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C382F] transition-colors cursor-pointer"
               >
-                {modal.confirmLabel || "Ya, Lanjutkan"}
+                {modal.confirmLabel || m.confirm}
               </button>
             </>
           )}

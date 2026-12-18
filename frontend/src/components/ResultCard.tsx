@@ -2,10 +2,12 @@
 
 import { Check, Copy, Download, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { TRANSLATIONS, type Lang } from "@/lib/i18n";
 import type { ProcessResult } from "@/lib/pdfClient";
 
 interface ResultCardProps {
   result: ProcessResult;
+  lang: Lang;
   onReset: () => void;
 }
 
@@ -17,8 +19,9 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`;
 }
 
-export function ResultCard({ result, onReset }: ResultCardProps) {
+export function ResultCard({ result, lang, onReset }: ResultCardProps) {
   const [copiedField, setCopiedField] = useState<"in" | "out" | null>(null);
+  const t = TRANSLATIONS[lang].result;
 
   const deltaPercent =
     result.inputSize > 0
@@ -44,18 +47,18 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
 
   return (
     <div className="hc-card rounded-lg border border-emerald-300 bg-white p-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E1D8] pb-3">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-600" />
-            <h3 className="text-sm font-semibold text-zinc-900">
-              Dokumen Selesai Diproses
+            <h3 className="text-sm font-semibold text-stone-900">
+              {t.doneTitle}
             </h3>
-            <span className="rounded border border-zinc-300 bg-zinc-50 px-2 py-0.5 text-xs font-medium text-zinc-700">
-              {result.executionMode === "local" ? "Di Perangkat" : "Server RAM"}
+            <span className="rounded border border-[#B7DFD1] bg-[#EFF7F4] px-2 py-0.5 text-xs font-medium text-[#114B3F]">
+              {result.executionMode === "local" ? t.modeLocal : t.modeServer}
             </span>
           </div>
-          <p className="mt-1 font-mono text-xs text-zinc-700 hc-muted font-mono-tabular">
+          <p className="mt-1 font-mono text-xs text-stone-700 hc-muted font-mono-tabular">
             {result.filename} · {formatBytes(result.inputSize)} → {formatBytes(result.outputSize)}
             {deltaPercent > 0 && (
               <span className="ml-2 text-emerald-700 font-semibold">
@@ -70,10 +73,10 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
             type="button"
             suppressHydrationWarning
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#D6D3CD] bg-white px-3 py-2 text-sm font-medium text-stone-800 hover:bg-[#F6F4EF] transition-colors cursor-pointer"
           >
             <RotateCcw className="h-4 w-4" />
-            Reset
+            {t.resetBtn}
           </button>
           <button
             type="button"
@@ -82,20 +85,20 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
             className="inline-flex items-center gap-1.5 rounded-md bg-[#114B3F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0C382F] transition-colors cursor-pointer"
           >
             <Download className="h-4 w-4" />
-            Unduh Hasil
+            {t.downloadBtn}
           </button>
         </div>
       </div>
 
       <div className="mt-3 space-y-2">
         <p className="text-xs text-stone-600 hc-muted leading-relaxed">
-          <strong>Segel Keaslian Dokumen (SHA-256):</strong> Kode unik berfungsi sebagai sidik jari digital untuk memastikan keaslian dan keutuhan dokumen setelah diproses.
+          <strong>{t.sealTitle}</strong> {t.sealDesc}
         </p>
         <div className="grid gap-2.5 sm:grid-cols-2">
           <div className="rounded border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-stone-700 hc-muted">
-                Dokumen Asli (Input)
+                {t.inputLabel}
               </span>
               <button
                 type="button"
@@ -105,11 +108,11 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
               >
                 {copiedField === "in" ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" /> Disalin
+                    <Check className="h-3.5 w-3.5 text-emerald-600" /> {t.copiedBtn}
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" /> Salin
+                    <Copy className="h-3.5 w-3.5" /> {t.copyBtn}
                   </>
                 )}
               </button>
@@ -122,7 +125,7 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
           <div className="rounded border border-[#E4E1D8] bg-[#FAF9F6] px-3 py-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-stone-700 hc-muted">
-                Dokumen Hasil (Output)
+                {t.outputLabel}
               </span>
               <button
                 type="button"
@@ -132,11 +135,11 @@ export function ResultCard({ result, onReset }: ResultCardProps) {
               >
                 {copiedField === "out" ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" /> Disalin
+                    <Check className="h-3.5 w-3.5 text-emerald-600" /> {t.copiedBtn}
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5" /> Salin
+                    <Copy className="h-3.5 w-3.5" /> {t.copyBtn}
                   </>
                 )}
               </button>
