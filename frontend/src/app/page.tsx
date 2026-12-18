@@ -7,9 +7,10 @@ import {
   Lock,
   ShieldCheck,
   Trash2,
-  Upload,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DocumentVector } from "@/components/DocumentVector";
+import { GuideSection } from "@/components/GuideSection";
 import { formatBytes, ResultCard } from "@/components/ResultCard";
 import {
   checkServerHealth,
@@ -288,7 +289,7 @@ export default function HomePage() {
                 }
               }}
               onClick={() => fileInputRef.current?.click()}
-              className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-6 py-10 text-center transition-colors ${
+              className={`group flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-6 py-8 text-center transition-colors ${
                 isDragging
                   ? "border-zinc-900 bg-zinc-100/70"
                   : "border-zinc-300 bg-white hover:border-zinc-400"
@@ -305,16 +306,14 @@ export default function HomePage() {
                   e.target.value = "";
                 }}
               />
-              <div className="flex h-10 w-10 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-700">
-                <Upload className="h-4 w-4" />
-              </div>
-              <p className="mt-3 text-sm font-medium text-zinc-900">
+              <DocumentVector active={isDragging} />
+              <p className="mt-2 text-sm font-medium text-zinc-900">
                 {activeTab === "merge"
                   ? "Pilih atau seret beberapa file PDF ke sini"
                   : "Pilih atau seret satu file PDF ke sini"}
               </p>
               <p className="mt-1 text-xs text-zinc-500">
-                Format .pdf · Diproses secara lokal atau di RAM terisolasi
+                Format .pdf · Aman tanpa penyimpanan permanen
               </p>
             </div>
 
@@ -494,8 +493,11 @@ export default function HomePage() {
             <div className="rounded-lg border border-zinc-200 bg-white p-5 space-y-5">
               <div>
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                  Lingkungan Eksekusi
+                  Tempat Pemrosesan File
                 </h2>
+                <p className="mt-1 text-[11px] text-zinc-500">
+                  Pilih di mana file akan diolah. Mode lokal tidak mengirim file ke internet.
+                </p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -506,8 +508,8 @@ export default function HomePage() {
                         : "border-zinc-200 text-zinc-500 hover:bg-zinc-50"
                     }`}
                   >
-                    <div className="text-xs font-medium text-zinc-900">Browser Local</div>
-                    <div className="text-[11px] text-zinc-500">Zero upload</div>
+                    <div className="text-xs font-medium text-zinc-900">Di Perangkat Anda</div>
+                    <div className="text-[11px] text-zinc-500">Tanpa upload (Browser)</div>
                   </button>
                   <button
                     type="button"
@@ -518,8 +520,8 @@ export default function HomePage() {
                         : "border-zinc-200 text-zinc-500 hover:bg-zinc-50"
                     }`}
                   >
-                    <div className="text-xs font-medium text-zinc-900">Isolated Server</div>
-                    <div className="text-[11px] text-zinc-500">RAM-only (tmpfs)</div>
+                    <div className="text-xs font-medium text-zinc-900">Server Aman</div>
+                    <div className="text-[11px] text-zinc-500">RAM sementara · auto-hapus</div>
                   </button>
                 </div>
               </div>
@@ -538,29 +540,32 @@ export default function HomePage() {
                   />
                   <div>
                     <span className="block text-xs font-medium text-zinc-900">
-                      Hapus Metadata (Sanitize)
+                      Hapus Metadata (Jejak File)
                     </span>
                     <span className="block text-[11px] text-zinc-500">
-                      Bersihkan nama penulis, software pembuat, dan riwayat dokumen.
+                      Bersihkan info tersembunyi seperti nama penulis, aplikasi pembuat, dan tanggal edit.
                     </span>
                   </div>
                 </label>
 
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-900 mb-1.5">
+                  <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-900 mb-1">
                     <Lock className="h-3.5 w-3.5 text-zinc-500" />
-                    Kunci Password AES-256 (Opsional)
+                    Kunci dengan Password (Opsional)
                   </label>
+                  <p className="text-[11px] text-zinc-500 mb-1.5">
+                    Orang lain wajib memasukkan password ini untuk membuka file (enkripsi AES-256).
+                  </p>
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Kosongkan jika tanpa password"
+                    placeholder="Kosongkan jika tidak perlu dikunci"
                     className="w-full rounded-md border border-zinc-200 px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                   />
                   {password.trim().length > 0 && (
                     <p className="mt-1 text-[11px] text-zinc-500">
-                      Enkripsi AES-256 dijalankan lewat Isolated Server (QPDF).
+                      Penguncian password diproses lewat Server Aman (RAM) lalu langsung dihapus.
                     </p>
                   )}
                 </div>
@@ -594,6 +599,9 @@ export default function HomePage() {
             }}
           />
         )}
+
+        {/* User-friendly Guide & Security Explanation */}
+        <GuideSection />
       </main>
     </div>
   );
