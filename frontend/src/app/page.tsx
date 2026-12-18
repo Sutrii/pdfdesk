@@ -3,6 +3,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  Contrast,
   FileText,
   HelpCircle,
   Lock,
@@ -33,6 +34,7 @@ type ToolTab = "merge" | "split" | "compress";
 type ExecutionEnv = "local" | "server";
 type SplitMode = "range" | "each";
 type CompressPreset = "lossless" | "balanced" | "aggressive";
+type TextScale = "normal" | "large" | "xlarge";
 
 interface QueuedFile {
   id: string;
@@ -40,12 +42,22 @@ interface QueuedFile {
   pages: number | null;
 }
 
+const SCALE_PX: Record<TextScale, string> = {
+  normal: "16px",
+  large: "18px",
+  xlarge: "20px",
+};
+
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<ToolTab>("merge");
   const [files, setFiles] = useState<QueuedFile[]>([]);
   const [execEnv, setExecEnv] = useState<ExecutionEnv>("local");
   const [serverHealth, setServerHealth] = useState<ServerHealth>({ available: false });
   const [guideOpen, setGuideOpen] = useState<boolean>(false);
+
+  // Accessibility preferences
+  const [textScale, setTextScale] = useState<TextScale>("normal");
+  const [highContrast, setHighContrast] = useState<boolean>(false);
 
   // Split options
   const [splitMode, setSplitMode] = useState<SplitMode>("range");
@@ -68,7 +80,21 @@ export default function HomePage() {
 
   useEffect(() => {
     checkServerHealth().then(setServerHealth);
+    const savedScale = localStorage.getItem("pdfdesk_text_scale") as TextScale | null;
+    const savedContrast = localStorage.getItem("pdfdesk_high_contrast") === "true";
+    if (savedScale && SCALE_PX[savedScale]) setTextScale(savedScale);
+    if (savedContrast) setHighContrast(true);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = SCALE_PX[textScale];
+    localStorage.setItem("pdfdesk_text_scale", textScale);
+  }, [textScale]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("high-contrast", highContrast);
+    localStorage.setItem("pdfdesk_high_contrast", String(highContrast));
+  }, [highContrast]);
 
   const addFiles = useCallback(
     async (incoming: FileList | File[]) => {
@@ -206,44 +232,93 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col justify-between bg-[#fafafa] text-zinc-900">
-      {/* Top Bar */}
+      {/* Top Bar with Accessibility Controls */}
       <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 bg-zinc-900 text-white">
-              <ShieldCheck className="h-4 w-4" />
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-200 bg-zinc-900 text-white">
+              <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-sm font-semibold tracking-tight text-zinc-900 leading-tight">
+              <h1 className="text-base font-semibold tracking-tight text-zinc-900 leading-tight">
                 PDFDesk
               </h1>
-              <p className="text-[11px] text-zinc-500">
-                Private &amp; Zero-Retention PDF Tools
+              <p className="text-xs text-zinc-600 hc-muted">
+                Olah Dokumen PDF Secara Aman &amp; Privat
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Accessibility: Font Size */}
+            <div
+              className="hc-card inline-flex items-center rounded-md border border-zinc-200 bg-zinc-50 p-0.5"
+              role="group"
+              aria-label="Ukuran teks"
+            >
+              <span className="px-2 text-xs font-medium text-zinc-600 hc-muted hidden sm:inline">
+                Teks:
+              </span>
+              {(
+                [
+                  { id: "normal", label: "A", title: "Ukuran Normal" },
+                  { id: "large", label: "A+", title: "Ukuran Besar" },
+                  { id: "xlarge", label: "A++", title: "Ukuran Ekstra Besar" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  suppressHydrationWarning
+                  title={item.title}
+                  aria-label={item.title}
+                  onClick={() => setTextScale(item.id)}
+                  className={`rounded px-2 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                    textScale === item.id
+                      ? "bg-zinc-900 text-white"
+                      : "text-zinc-700 hover:bg-zinc-200/70"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Accessibility: High Contrast */}
+            <button
+              type="button"
+              suppressHydrationWarning
+              onClick={() => setHighContrast((v) => !v)}
+              aria-pressed={highContrast}
+              title="Aktifkan mode kontras tinggi agar teks lebih jelas"
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                highContrast
+                  ? "border-zinc-900 bg-zinc-900 text-white"
+                  : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
+              }`}
+            >
+              <Contrast className="h-3.5 w-3.5" />
+              Kontras Tinggi
+            </button>
+
             <button
               type="button"
               suppressHydrationWarning
               onClick={() => setGuideOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors cursor-pointer"
+              className="hc-card inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 transition-colors cursor-pointer"
             >
-              <HelpCircle className="h-3.5 w-3.5 text-zinc-500" />
-              Panduan &amp; Keamanan
+              <HelpCircle className="h-3.5 w-3.5 text-zinc-600" />
+              Panduan
             </button>
 
-            <div className="hidden sm:flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-zinc-600">
+            <div className="hidden md:flex items-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-700 hc-muted">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
+                className={`h-2 w-2 rounded-full ${
                   serverHealth.available ? "bg-emerald-600" : "bg-zinc-400"
                 }`}
               />
               <span>
-                {serverHealth.available
-                  ? "Server Aman: Online"
-                  : "Server: Offline (Mode Lokal Siap)"}
+                {serverHealth.available ? "Server: Online" : "Mode Lokal Siap"}
               </span>
             </div>
           </div>
@@ -251,15 +326,15 @@ export default function HomePage() {
       </header>
 
       {/* Main Single-Screen Workspace */}
-      <main className="mx-auto w-full max-w-6xl flex-1 flex flex-col justify-center px-6 py-4">
+      <main className="mx-auto w-full max-w-6xl flex-1 flex flex-col justify-center px-6 py-5">
         {/* Segmented Tool Switcher */}
         <div className="mb-4 flex items-center justify-between gap-4 flex-wrap">
-          <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-1">
+          <div className="hc-card inline-flex rounded-lg border border-zinc-200 bg-white p-1">
             {(
               [
-                { id: "merge", label: "Merge PDF" },
-                { id: "split", label: "Split PDF" },
-                { id: "compress", label: "Compress PDF" },
+                { id: "merge", label: "Gabung (Merge)" },
+                { id: "split", label: "Pisah (Split)" },
+                { id: "compress", label: "Kompres (Compress)" },
               ] as const
             ).map((tab) => (
               <button
@@ -267,10 +342,10 @@ export default function HomePage() {
                 type="button"
                 suppressHydrationWarning
                 onClick={() => handleTabChange(tab.id)}
-                className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`rounded-md px-4 py-2 text-sm font-medium transition-colors cursor-pointer ${
                   activeTab === tab.id
                     ? "bg-zinc-900 text-white"
-                    : "text-zinc-600 hover:text-zinc-900"
+                    : "text-zinc-700 hover:text-zinc-950"
                 }`}
               >
                 {tab.label}
@@ -278,16 +353,16 @@ export default function HomePage() {
             ))}
           </div>
 
-          <p className="text-xs text-zinc-500">
+          <p className="text-sm text-zinc-700 hc-muted">
             {activeTab === "merge" && "Gabungkan beberapa dokumen PDF menjadi satu file terurut."}
-            {activeTab === "split" && "Ekstrak halaman tertentu atau pecah menjadi dokumen terpisah."}
+            {activeTab === "split" && "Ambil halaman tertentu atau pecah menjadi dokumen terpisah."}
             {activeTab === "compress" && "Perkecil ukuran PDF agar mudah dikirim dan diarsipkan."}
           </p>
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-12 items-start">
+        <div className="grid gap-5 lg:grid-cols-12 items-stretch">
           {/* Left Panel: Dropzone, File Queue, Tool Options & Result */}
-          <div className="lg:col-span-7 space-y-3.5">
+          <div className="lg:col-span-7 flex flex-col gap-3.5">
             <input
               ref={fileInputRef}
               type="file"
@@ -315,26 +390,30 @@ export default function HomePage() {
                   }
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-6 py-7 text-center transition-colors ${
+                className={`hc-card group flex-1 min-h-[280px] flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-8 text-center transition-colors ${
                   isDragging
                     ? "border-zinc-900 bg-zinc-100/70"
-                    : "border-zinc-300 bg-white hover:border-zinc-400"
+                    : "border-zinc-300 bg-white hover:border-zinc-500"
                 }`}
               >
                 <DocumentVector active={isDragging} />
-                <p className="mt-2 text-sm font-medium text-zinc-900">
+                <p className="mt-3 text-base font-semibold text-zinc-900">
                   {activeTab === "merge"
                     ? "Pilih atau seret beberapa file PDF ke sini"
                     : "Pilih atau seret satu file PDF ke sini"}
                 </p>
-                <p className="mt-0.5 text-xs text-zinc-500">
+                <p className="mt-1 text-sm text-zinc-600 hc-muted">
                   Format .pdf · Aman tanpa penyimpanan permanen
                 </p>
+                <span className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-zinc-50 px-4 py-2 text-sm font-medium text-zinc-900 group-hover:bg-zinc-900 group-hover:text-white transition-colors">
+                  <Plus className="h-4 w-4" />
+                  Pilih File PDF
+                </span>
               </div>
             ) : (
-              <div className="rounded-lg border border-zinc-200 bg-white">
-                <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-2.5">
-                  <span className="text-xs font-medium text-zinc-700">
+              <div className="hc-card rounded-lg border border-zinc-200 bg-white">
+                <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3">
+                  <span className="text-sm font-semibold text-zinc-900">
                     Dokumen Terpilih ({files.length})
                   </span>
                   <div className="flex items-center gap-3">
@@ -342,9 +421,9 @@ export default function HomePage() {
                       type="button"
                       suppressHydrationWarning
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:text-zinc-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-zinc-800 hover:text-zinc-950 cursor-pointer"
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-4 w-4" />
                       {activeTab === "merge" ? "Tambah File" : "Ganti File"}
                     </button>
                     <button
@@ -354,32 +433,32 @@ export default function HomePage() {
                         setFiles([]);
                         setResult(null);
                       }}
-                      className="text-xs text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                      className="text-sm text-zinc-600 hover:text-zinc-950 cursor-pointer"
                     >
                       Bersihkan
                     </button>
                   </div>
                 </div>
-                <ul className="max-h-40 divide-y divide-zinc-100 overflow-y-auto">
+                <ul className="max-h-44 divide-y divide-zinc-100 overflow-y-auto">
                   {files.map((item, idx) => (
                     <li
                       key={item.id}
-                      className="flex items-center justify-between gap-3 px-4 py-2.5"
+                      className="flex items-center justify-between gap-3 px-4 py-3"
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <FileText className="h-4 w-4 shrink-0 text-zinc-400" />
+                      <div className="flex min-w-0 items-center gap-3">
+                        <FileText className="h-5 w-5 shrink-0 text-zinc-500" />
                         <div className="min-w-0">
-                          <p className="truncate text-xs font-medium text-zinc-900">
+                          <p className="truncate text-sm font-medium text-zinc-900">
                             {item.file.name}
                           </p>
-                          <p className="font-mono text-[11px] text-zinc-500 font-mono-tabular">
+                          <p className="font-mono text-xs text-zinc-600 hc-muted font-mono-tabular">
                             {formatBytes(item.file.size)}
                             {item.pages !== null && ` · ${item.pages} halaman`}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         {activeTab === "merge" && (
                           <>
                             <button
@@ -388,9 +467,9 @@ export default function HomePage() {
                               disabled={idx === 0}
                               onClick={() => moveFile(idx, -1)}
                               aria-label="Naikkan urutan"
-                              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-30 cursor-pointer"
+                              className="rounded p-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-30 cursor-pointer"
                             >
-                              <ArrowUp className="h-3.5 w-3.5" />
+                              <ArrowUp className="h-4 w-4" />
                             </button>
                             <button
                               type="button"
@@ -398,9 +477,9 @@ export default function HomePage() {
                               disabled={idx === files.length - 1}
                               onClick={() => moveFile(idx, 1)}
                               aria-label="Turunkan urutan"
-                              className="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-30 cursor-pointer"
+                              className="rounded p-1.5 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-30 cursor-pointer"
                             >
-                              <ArrowDown className="h-3.5 w-3.5" />
+                              <ArrowDown className="h-4 w-4" />
                             </button>
                           </>
                         )}
@@ -409,9 +488,9 @@ export default function HomePage() {
                           suppressHydrationWarning
                           onClick={() => removeFile(item.id)}
                           aria-label="Hapus file"
-                          className="rounded p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                          className="rounded p-1.5 text-zinc-600 hover:bg-red-50 hover:text-red-700 cursor-pointer"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </li>
@@ -422,19 +501,19 @@ export default function HomePage() {
 
             {/* Tool-specific controls */}
             {activeTab === "split" && (
-              <div className="rounded-lg border border-zinc-200 bg-white p-3.5 space-y-2.5">
-                <span className="block text-xs font-semibold text-zinc-900">
+              <div className="hc-card rounded-lg border border-zinc-200 bg-white p-4 space-y-3">
+                <span className="block text-sm font-semibold text-zinc-900">
                   Metode Pemecahan Halaman
                 </span>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     suppressHydrationWarning
                     onClick={() => setSplitMode("range")}
-                    className={`rounded-md border px-3 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                    className={`rounded-md border px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
                       splitMode === "range"
-                        ? "border-zinc-900 bg-zinc-50 font-medium text-zinc-900"
-                        : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                        ? "border-zinc-900 bg-zinc-50 font-semibold text-zinc-900"
+                        : "border-zinc-200 text-zinc-700 hover:bg-zinc-50"
                     }`}
                   >
                     Rentang Halaman
@@ -443,10 +522,10 @@ export default function HomePage() {
                     type="button"
                     suppressHydrationWarning
                     onClick={() => setSplitMode("each")}
-                    className={`rounded-md border px-3 py-1.5 text-left text-xs transition-colors cursor-pointer ${
+                    className={`rounded-md border px-3 py-2 text-left text-sm transition-colors cursor-pointer ${
                       splitMode === "each"
-                        ? "border-zinc-900 bg-zinc-50 font-medium text-zinc-900"
-                        : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                        ? "border-zinc-900 bg-zinc-50 font-semibold text-zinc-900"
+                        : "border-zinc-200 text-zinc-700 hover:bg-zinc-50"
                     }`}
                   >
                     Pisah Tiap Halaman (ZIP)
@@ -455,7 +534,7 @@ export default function HomePage() {
 
                 {splitMode === "range" && (
                   <div className="flex items-center gap-3">
-                    <label className="shrink-0 text-xs text-zinc-600">
+                    <label className="shrink-0 text-sm font-medium text-zinc-700">
                       Halaman:
                     </label>
                     <input
@@ -464,7 +543,7 @@ export default function HomePage() {
                       value={pageRanges}
                       onChange={(e) => setPageRanges(e.target.value)}
                       placeholder="Contoh: 1-3, 5, 8-10"
-                      className="w-full rounded-md border border-zinc-200 px-3 py-1.5 font-mono text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none"
+                      className="hc-input w-full rounded-md border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none"
                     />
                   </div>
                 )}
@@ -472,11 +551,11 @@ export default function HomePage() {
             )}
 
             {activeTab === "compress" && (
-              <div className="rounded-lg border border-zinc-200 bg-white p-3.5 space-y-2.5">
-                <span className="block text-xs font-semibold text-zinc-900">
+              <div className="hc-card rounded-lg border border-zinc-200 bg-white p-4 space-y-3">
+                <span className="block text-sm font-semibold text-zinc-900">
                   Tingkat Kompresi
                 </span>
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="grid gap-2.5 sm:grid-cols-3">
                   {(
                     [
                       {
@@ -501,16 +580,16 @@ export default function HomePage() {
                       type="button"
                       suppressHydrationWarning
                       onClick={() => setCompressPreset(preset.id)}
-                      className={`rounded-md border p-2.5 text-left transition-colors cursor-pointer ${
+                      className={`rounded-md border p-3 text-left transition-colors cursor-pointer ${
                         compressPreset === preset.id
                           ? "border-zinc-900 bg-zinc-50"
                           : "border-zinc-200 hover:bg-zinc-50"
                       }`}
                     >
-                      <div className="text-xs font-semibold text-zinc-900">
+                      <div className="text-sm font-semibold text-zinc-900">
                         {preset.title}
                       </div>
-                      <div className="mt-0.5 text-[11px] leading-snug text-zinc-500">
+                      <div className="mt-1 text-xs leading-snug text-zinc-600 hc-muted">
                         {preset.desc}
                       </div>
                     </button>
@@ -532,102 +611,114 @@ export default function HomePage() {
           </div>
 
           {/* Right Panel: Security & Execution */}
-          <div className="lg:col-span-5">
-            <div className="rounded-lg border border-zinc-200 bg-white p-4 space-y-3.5">
-              <div>
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                  Tempat Pemrosesan File
-                </h2>
-                <p className="mt-0.5 text-[11px] text-zinc-500">
-                  Mode lokal mengolah file langsung di perangkat tanpa internet.
-                </p>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    suppressHydrationWarning
-                    onClick={() => setExecEnv("local")}
-                    className={`rounded-md border px-3 py-2 text-left transition-colors cursor-pointer ${
-                      !requiresServer
-                        ? "border-zinc-900 bg-zinc-50"
-                        : "border-zinc-200 text-zinc-500 hover:bg-zinc-50"
-                    }`}
-                  >
-                    <div className="text-xs font-medium text-zinc-900">Di Perangkat Anda</div>
-                    <div className="text-[10px] text-zinc-500">Tanpa upload (Browser)</div>
-                  </button>
-                  <button
-                    type="button"
-                    suppressHydrationWarning
-                    onClick={() => setExecEnv("server")}
-                    className={`rounded-md border px-3 py-2 text-left transition-colors cursor-pointer ${
-                      requiresServer
-                        ? "border-zinc-900 bg-zinc-50"
-                        : "border-zinc-200 text-zinc-500 hover:bg-zinc-50"
-                    }`}
-                  >
-                    <div className="text-xs font-medium text-zinc-900">Server Aman</div>
-                    <div className="text-[10px] text-zinc-500">RAM sementara · auto-hapus</div>
-                  </button>
-                </div>
-              </div>
-
-              <div className="border-t border-zinc-100 pt-3 space-y-3">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                  Kontrol Keamanan Dokumen
-                </h2>
-
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    suppressHydrationWarning
-                    checked={sanitizeMetadata}
-                    onChange={(e) => setSanitizeMetadata(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-zinc-900"
-                  />
-                  <div>
-                    <span className="block text-xs font-medium text-zinc-900">
-                      Hapus Metadata (Jejak File)
-                    </span>
-                    <span className="block text-[11px] text-zinc-500">
-                      Bersihkan info penulis, perangkat, dan tanggal edit tersembunyi.
-                    </span>
-                  </div>
-                </label>
-
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="hc-card flex-1 flex flex-col justify-between rounded-lg border border-zinc-200 bg-white p-5 space-y-4">
+              <div className="space-y-4">
                 <div>
-                  <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-900 mb-0.5">
-                    <Lock className="h-3.5 w-3.5 text-zinc-500" />
-                    Kunci dengan Password (Opsional)
-                  </label>
-                  <p className="text-[11px] text-zinc-500 mb-1.5">
-                    Wajib password untuk membuka file (enkripsi AES-256).
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-600 hc-muted">
+                    Tempat Pemrosesan File
+                  </h2>
+                  <p className="mt-1 text-xs text-zinc-600 hc-muted">
+                    Mode lokal mengolah file langsung di perangkat Anda tanpa internet.
                   </p>
-                  <input
-                    type="password"
-                    suppressHydrationWarning
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Kosongkan jika tidak perlu dikunci"
-                    className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
-                  />
+                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      suppressHydrationWarning
+                      onClick={() => setExecEnv("local")}
+                      className={`rounded-md border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                        !requiresServer
+                          ? "border-zinc-900 bg-zinc-50"
+                          : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                      }`}
+                    >
+                      <div className="text-sm font-semibold text-zinc-900">
+                        Di Perangkat
+                      </div>
+                      <div className="text-xs text-zinc-600 hc-muted">
+                        Tanpa upload
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      suppressHydrationWarning
+                      onClick={() => setExecEnv("server")}
+                      className={`rounded-md border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                        requiresServer
+                          ? "border-zinc-900 bg-zinc-50"
+                          : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+                      }`}
+                    >
+                      <div className="text-sm font-semibold text-zinc-900">
+                        Server Aman
+                      </div>
+                      <div className="text-xs text-zinc-600 hc-muted">
+                        RAM auto-hapus
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-zinc-200 pt-4 space-y-4">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-600 hc-muted">
+                    Kontrol Keamanan Dokumen
+                  </h2>
+
+                  <label className="flex items-start gap-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      suppressHydrationWarning
+                      checked={sanitizeMetadata}
+                      onChange={(e) => setSanitizeMetadata(e.target.checked)}
+                      className="mt-0.5 h-5 w-5 rounded border-zinc-400 accent-zinc-900"
+                    />
+                    <div>
+                      <span className="block text-sm font-semibold text-zinc-900">
+                        Hapus Metadata (Jejak File)
+                      </span>
+                      <span className="block text-xs text-zinc-600 hc-muted leading-relaxed">
+                        Bersihkan info penulis, perangkat, dan tanggal edit tersembunyi.
+                      </span>
+                    </div>
+                  </label>
+
+                  <div>
+                    <label className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900 mb-0.5">
+                      <Lock className="h-4 w-4 text-zinc-600" />
+                      Kunci dengan Password (Opsional)
+                    </label>
+                    <p className="text-xs text-zinc-600 hc-muted mb-2">
+                      Wajib password untuk membuka file (enkripsi AES-256).
+                    </p>
+                    <input
+                      type="password"
+                      suppressHydrationWarning
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Kosongkan jika tidak perlu dikunci"
+                      className="hc-input w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 focus:border-zinc-900 focus:outline-none"
+                    />
+                  </div>
                 </div>
               </div>
 
-              {error && (
-                <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                  {error}
-                </div>
-              )}
+              <div className="space-y-3 pt-2">
+                {error && (
+                  <div className="rounded-md border border-red-300 bg-red-50 px-3 py-2.5 text-sm text-red-800">
+                    {error}
+                  </div>
+                )}
 
-              <button
-                type="button"
-                suppressHydrationWarning
-                disabled={isProcessing || files.length === 0}
-                onClick={handleProcess}
-                className="w-full rounded-md bg-zinc-900 px-4 py-2.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 transition-colors cursor-pointer"
-              >
-                {isProcessing ? "Memproses Dokumen..." : "Proses Dokumen"}
-              </button>
+                <button
+                  type="button"
+                  suppressHydrationWarning
+                  disabled={isProcessing || files.length === 0}
+                  onClick={handleProcess}
+                  className="w-full rounded-md bg-zinc-900 px-4 py-3 text-sm font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 transition-colors cursor-pointer"
+                >
+                  {isProcessing ? "Memproses Dokumen..." : "Proses Dokumen"}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -635,18 +726,18 @@ export default function HomePage() {
 
       {/* Compact Single-Line Footer Bar */}
       <footer className="border-t border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-2.5 text-[11px] text-zinc-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-3 text-xs text-zinc-700 hc-muted">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>
-              <strong className="font-mono text-zinc-700">01</strong> Pilih Alat &amp; File
+              <strong className="font-mono text-zinc-900">01</strong> Pilih Alat &amp; File
             </span>
-            <span className="text-zinc-300">→</span>
+            <span className="text-zinc-400">→</span>
             <span>
-              <strong className="font-mono text-zinc-700">02</strong> Atur Privasi &amp; Password
+              <strong className="font-mono text-zinc-900">02</strong> Atur Privasi &amp; Password
             </span>
-            <span className="text-zinc-300">→</span>
+            <span className="text-zinc-400">→</span>
             <span>
-              <strong className="font-mono text-zinc-700">03</strong> Unduh &amp; Verifikasi SHA-256
+              <strong className="font-mono text-zinc-900">03</strong> Unduh &amp; Verifikasi SHA-256
             </span>
           </div>
 
@@ -654,9 +745,9 @@ export default function HomePage() {
             type="button"
             suppressHydrationWarning
             onClick={() => setGuideOpen(true)}
-            className="font-medium text-zinc-700 hover:text-zinc-900 underline underline-offset-2 cursor-pointer"
+            className="font-semibold text-zinc-900 hover:underline underline-offset-2 cursor-pointer"
           >
-            Penjelasan Istilah &amp; Keamanan
+            Baca Penjelasan Istilah &amp; Keamanan
           </button>
         </div>
       </footer>

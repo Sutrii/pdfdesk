@@ -5,7 +5,7 @@
   --bg-surface: #ffffff;
   --border-subtle: #e4e4e7;
   --text-primary: #18181b;
-  --text-secondary: #52525b;
+  --text-secondary: #3f3f46;
 }
 
 body {
@@ -43,4 +43,35 @@ body {
 
 .animate-float-delayed {
   animation: gentle-float-delayed 5s ease-in-out 0.8s infinite;
+}
+
+/* Accessibility: Reduce Motion */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* Accessibility: High Contrast Mode */
+.high-contrast body {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.high-contrast .hc-card {
+  border-color: #18181b !important;
+  border-width: 1.5px !important;
+  background-color: #ffffff !important;
+}
+
+.high-contrast .hc-muted {
+  color: #18181b !important;
+}
+
+.high-contrast .hc-input {
+  border-color: #000000 !important;
+  border-width: 1.5px !important;
+  color: #000000 !important;
 }
